@@ -1,0 +1,41 @@
+-- Copyright (c) 2026 Hachly Limited and contributors
+-- SPDX-License-Identifier: AGPL-3.0-only
+-- Additional terms: see LICENSE-EXCEPTION.md and NOTICE
+
+CREATE OR REPLACE FUNCTION public.snapshot_shared_by_token(p_token text)
+  RETURNS jsonb
+  LANGUAGE plpgsql STABLE
+  SECURITY DEFINER
+  SET search_path = pg_catalog, pg_temp
+  AS $$
+DECLARE
+  v_kind text := tenancy.principal_kind();
+  v_buyer uuid := tenancy.account_id();
+  v_out jsonb;
+  v_open boolean;
+BEGIN
+  IF v_buyer IS NULL OR v_kind IN ('provider', 'visitor', 'system') THEN
+    RAISE EXCEPTION 'a share link is opened inside a tenant transaction, by a person or an agent' USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  SELECT jsonb_build_object(
+      'linkId', l.id, 'accountId', l.account_id, 'accountName', a.name, 'snapshotName', s.name,
+      'version', v.version, 'expiresAt', l.expires_at, 'protected', l.protected OR s.protected, 'price', l.price, 'status', l.status,
+      'gone', s.deleted_at IS NOT NULL OR v.deleted_at IS NOT NULL,
+      'items', v.items, 'bindings', v.bindings, 'counts', v.counts, 'content', v.content),
+      l.status = 'active' AND (l.expires_at IS NULL OR l.expires_at > now())
+        AND (l.price IS NULL OR EXISTS (
+          SELECT 1 FROM payments.account_sales x
+           WHERE x.account_id = l.account_id AND x.counterparty_account_id = v_buyer AND x.direction = 'sold'
+             AND x.status = 'paid' AND x.reference LIKE 'snapshot:' || l.token || ':%'))
+    INTO v_out, v_open
+    FROM public.snapshot_share_links l
+    JOIN public.snapshots s ON s.account_id = l.account_id AND s.id = l.snapshot_id
+    JOIN public.accounts a ON a.id = l.account_id
+    JOIN public.snapshot_versions v ON v.account_id = l.account_id AND v.snapshot_id = l.snapshot_id AND v.version = coalesce(l.version, s.latest_version)
+    WHERE l.token = p_token;
+  IF v_out IS NOT NULL AND NOT coalesce(v_open, false) THEN
+    v_out := v_out || jsonb_build_object('items', NULL, 'bindings', NULL, 'counts', NULL, 'content', NULL);
+  END IF;
+  RETURN v_out;
+END
+$$;

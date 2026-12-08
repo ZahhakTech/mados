@@ -1,0 +1,125 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794614400000,
+      "tag": "0001_reporting",
+      "breakpoints": false
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794700800000,
+      "tag": "0002_fact_dates",
+      "breakpoints": false
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794710800000,
+      "tag": "0003_move_rules",
+      "breakpoints": false
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794710900000,
+      "tag": "0004_templates_by_definer",
+      "breakpoints": false
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794711000000,
+      "tag": "0005_schedule_runs",
+      "breakpoints": false
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794711100000,
+      "tag": "0006_account_placed_schedules",
+      "breakpoints": false
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794711200000,
+      "tag": "0007_schedule_copies_follow_their_parent",
+      "breakpoints": false
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794711300000,
+      "tag": "0008_schedule_runs",
+      "breakpoints": false
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1794711400000,
+      "tag": "0009_account_rollup_schedules",
+      "breakpoints": false
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1794711500000,
+      "tag": "0010_rollups",
+      "breakpoints": false
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797950000000,
+      "tag": "0011_facts_by_contact",
+      "breakpoints": false
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797960000000,
+      "tag": "0012_erased_contacts_unnamed",
+      "breakpoints": false
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797970000000,
+      "tag": "0013_export_holds",
+      "breakpoints": false
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797980000000,
+      "tag": "0014_scheduled_reports_settings",
+      "breakpoints": false
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797990000000,
+      "tag": "0015_auto_schedule_made_while_on",
+      "breakpoints": false
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1798000000000,
+      "tag": "0016_business_overview_lists",
+      "breakpoints": false
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798010000000,
+      "tag": "0017_ad_campaign_catalogue",
+      "breakpoints": false
+    }
+  ]
+}

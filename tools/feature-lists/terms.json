@@ -1,0 +1,352 @@
+{
+  "about": "Product words. On screen, use the term; never a word in its list. The code still says booking for Appointment (calendars.bookings), project for Site (sites.projects) and widget for a Dashboard tile (dashboards.widgets). tools/feature-lists/validate.cjs lets feature-list steps capitalise these terms.",
+  "terms": {
+    "Account": [
+      "Agency",
+      "organisation",
+      "company"
+    ],
+    "Plan": [
+      "Agency (as a customer type)",
+      "subscription tier"
+    ],
+    "Founding price": [
+      "Launch price",
+      "early-bird price",
+      "lifetime deal"
+    ],
+    "Brand": [
+      "White label",
+      "workspace",
+      "company"
+    ],
+    "Client plan": [
+      "SaaS plan",
+      "package",
+      "Plan"
+    ],
+    "Sub-account": [
+      "Location",
+      "subaccount",
+      "tenant",
+      "account",
+      "workspace",
+      "client (for the workspace)"
+    ],
+    "Snapshot": [
+      "Template",
+      "clone",
+      "backup"
+    ],
+    "Shared item": [
+      "Global template",
+      "master copy",
+      "synced item"
+    ],
+    "Record": [
+      "Object",
+      "entity",
+      "item"
+    ],
+    "Contact": [
+      "Lead",
+      "customer",
+      "person"
+    ],
+    "Task": [
+      "To-do",
+      "action item",
+      "ticket"
+    ],
+    "Project": [
+      "Space",
+      "board",
+      "job"
+    ],
+    "Ticket": [
+      "Case",
+      "issue",
+      "support request"
+    ],
+    "Account scope": [
+      "Agency view",
+      "global scope"
+    ],
+    "Cell": [
+      "Region",
+      "cluster",
+      "shard"
+    ],
+    "Residency profile": [
+      "Data region",
+      "locality setting"
+    ],
+    "Memberships": [
+      "Client portal (for the module)",
+      "membership area"
+    ],
+    "Client Portal": [
+      "Members area",
+      "client club",
+      "learner app",
+      "member portal"
+    ],
+    "Member": [
+      "Student",
+      "learner",
+      "portal user"
+    ],
+    "Offer": [
+      "Product",
+      "bundle",
+      "access level"
+    ],
+    "Appointment": [
+      "Booking (for the Appointment)",
+      "meeting",
+      "reservation"
+    ],
+    "Calendar": [
+      "Calendar type",
+      "service calendar",
+      "meeting type"
+    ],
+    "Resource": [
+      "Equipment",
+      "asset",
+      "room"
+    ],
+    "Channel": [
+      "Integration",
+      "provider",
+      "connector"
+    ],
+    "Channel account": [
+      "Line",
+      "sender",
+      "inbox"
+    ],
+    "Sender name": [
+      "Alpha sender",
+      "sender ID",
+      "alphanumeric sender (on screen)"
+    ],
+    "Reply domain": [
+      "Inbound domain",
+      "catch-all"
+    ],
+    "Purpose": [
+      "Message type",
+      "category"
+    ],
+    "Sending business": [
+      "Sender",
+      "brand",
+      "company"
+    ],
+    "Campaign": [
+      "Blast",
+      "broadcast",
+      "post"
+    ],
+    "Chat widget": [
+      "Widget (on its own)",
+      "chat bubble",
+      "live chat box"
+    ],
+    "Site": [
+      "Project (a group of Tasks)",
+      "website builder",
+      "funnel builder"
+    ],
+    "Review widget": [
+      "Widget (on its own)",
+      "review badge",
+      "testimonial wall"
+    ],
+    "Video collector": [
+      "Video form",
+      "testimonial page"
+    ],
+    "Ad campaign": [
+      "Campaign (alone)",
+      "ad group"
+    ],
+    "Ad set": [
+      "Ad group",
+      "targeting group"
+    ],
+    "Ad": [
+      "Creative (for the whole Ad)",
+      "ad Campaign"
+    ],
+    "Workflow": [
+      "Automation (for the page)",
+      "flow",
+      "recipe"
+    ],
+    "Workflow definition": [
+      "Workflow JSON",
+      "recipe",
+      "flow"
+    ],
+    "Workflow version": [
+      "Revision",
+      "draft"
+    ],
+    "Enrollment": [
+      "Execution",
+      "run",
+      "subscriber"
+    ],
+    "Workflow principal": [
+      "Workflow owner",
+      "system user"
+    ],
+    "Operation id": [
+      "Idempotency key",
+      "request id"
+    ],
+    "Activity log": [
+      "Audit trail",
+      "history",
+      "change log"
+    ],
+    "Needs attention": [
+      "Alerts",
+      "errors"
+    ],
+    "Notification": [
+      "Alert"
+    ],
+    "Recovery journal": [
+      "Opt-out journal",
+      "audit log"
+    ],
+    "User": [
+      "Agent",
+      "member"
+    ],
+    "Role": [
+      "Permission set",
+      "access level"
+    ],
+    "Principal": [
+      "Actor",
+      "caller",
+      "identity"
+    ],
+    "App": [
+      "Integration user",
+      "service account"
+    ],
+    "Operator": [
+      "Admin",
+      "superuser",
+      "support user"
+    ],
+    "Install": [
+      "Instance",
+      "deployment",
+      "tenant"
+    ],
+    "Relay": [
+      "Middleware",
+      "gateway",
+      "proxy",
+      "bridge"
+    ],
+    "Import": [
+      "Migration",
+      "sync"
+    ],
+    "Account script": [
+      "Agency script",
+      "custom JS",
+      "plugin"
+    ],
+    "Connected assistant": [
+      "Agent",
+      "bot",
+      "integration"
+    ],
+    "In-app assistant": [
+      "Ask AI",
+      "copilot",
+      "AI employee"
+    ],
+    "Grant": [
+      "Permission set",
+      "scope",
+      "token"
+    ],
+    "Send limit": [
+      "Recipient allowlist"
+    ],
+    "Sensitive action": [
+      "Dangerous action",
+      "privileged action"
+    ],
+    "Routine": [
+      "Cron",
+      "scheduled task",
+      "automation"
+    ],
+    "Master key": [
+      "Admin key",
+      "root token"
+    ],
+    "Scoped key": [
+      "Restricted key",
+      "sub-key"
+    ],
+    "AI agent": [
+      "Live AI agent",
+      "Agent (on its own)",
+      "AI employee",
+      "bot",
+      "voice agent",
+      "chatbot"
+    ],
+    "Metric": [
+      "KPI",
+      "stat",
+      "measure"
+    ],
+    "Payment account": [
+      "Gateway",
+      "merchant account",
+      "processor",
+      "Integration (for a Payment account)"
+    ],
+    "Wallet": [
+      "Credits",
+      "account balance"
+    ],
+    "Sub-account Wallet": [
+      "Client wallet",
+      "SaaS wallet",
+      "location wallet"
+    ],
+    "Reservation": [
+      "Hold",
+      "pre-authorisation",
+      "pending charge"
+    ],
+    "Budget slice": [
+      "Sub-wallet",
+      "allocation"
+    ],
+    "Rebilling": [
+      "Reselling",
+      "pass-through"
+    ],
+    "Reselling": [
+      "Rebilling",
+      "upselling"
+    ],
+    "Live AI": [
+      "Built-in AI"
+    ]
+  }
+}

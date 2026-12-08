@@ -1,0 +1,63 @@
+{
+  "name": "@mados/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc -p . --pretty false && tsc -p e2e --pretty false",
+    "lint": "eslint --max-warnings 0 --format ../../tools/agent/eslint-formatter.cjs .",
+    "test": "vitest run",
+    "test:e2e": "playwright test -c e2e/playwright.config.ts"
+  },
+  "dependencies": {
+    "@dagrejs/dagre": "catalog:",
+    "@fontsource-variable/inter": "catalog:",
+    "@fontsource-variable/jetbrains-mono": "catalog:",
+    "@fontsource/dancing-script": "catalog:",
+    "@fullcalendar/core": "catalog:",
+    "@fullcalendar/daygrid": "catalog:",
+    "@fullcalendar/interaction": "catalog:",
+    "@fullcalendar/react": "catalog:",
+    "@fullcalendar/timegrid": "catalog:",
+    "@mados/client": "workspace:*",
+    "@mados/shared": "workspace:*",
+    "@mados/ui": "workspace:*",
+    "@tanstack/react-router": "catalog:",
+    "@tiptap/extension-image": "catalog:",
+    "@tiptap/extension-table": "catalog:",
+    "@tiptap/pm": "catalog:",
+    "@tiptap/react": "catalog:",
+    "@tiptap/starter-kit": "catalog:",
+    "@twilio/voice-sdk": "catalog:",
+    "@xyflow/react": "catalog:",
+    "csv-parse": "catalog:",
+    "csv-stringify": "catalog:",
+    "hls.js": "catalog:",
+    "livekit-client": "catalog:",
+    "lucide-react": "catalog:",
+    "pdfjs-dist": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-image-crop": "catalog:",
+    "recharts": "catalog:"
+  },
+  "devDependencies": {
+    "@playwright/test": "catalog:",
+    "@tailwindcss/vite": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "eslint": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

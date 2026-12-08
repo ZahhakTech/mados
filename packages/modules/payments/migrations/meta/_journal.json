@@ -1,0 +1,622 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794528000000,
+      "tag": "0001_payments",
+      "breakpoints": false
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794614400000,
+      "tag": "0002_payments_numbers",
+      "breakpoints": false
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794700800000,
+      "tag": "0003_payments_checkout_total",
+      "breakpoints": false
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794787200000,
+      "tag": "0004_payments_event_ids",
+      "breakpoints": false
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794797200000,
+      "tag": "0005_move_rules",
+      "breakpoints": false
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794807200000,
+      "tag": "0006_account_sales",
+      "breakpoints": false
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794817200000,
+      "tag": "0007_account_sales_sold",
+      "breakpoints": false
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794827200000,
+      "tag": "0008_account_sales_counterparty",
+      "breakpoints": false
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795540000000,
+      "tag": "0009_purge_keeps",
+      "breakpoints": false
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795560000000,
+      "tag": "0010_products_are_records",
+      "breakpoints": false
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795560100000,
+      "tag": "0011_account_sales_checked",
+      "breakpoints": false
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795560200000,
+      "tag": "0012_connections_by_module",
+      "breakpoints": false
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795560300000,
+      "tag": "0013_sales_paid_by_the_provider",
+      "breakpoints": false
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795560400000,
+      "tag": "0014_sales_paid_by_their_charge",
+      "breakpoints": false
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796100300000,
+      "tag": "0015_connections_of_its_own",
+      "breakpoints": false
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796100400000,
+      "tag": "0016_connections_backfill",
+      "breakpoints": false
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796100500000,
+      "tag": "0017_account_status_by_the_provider",
+      "breakpoints": false
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796100600000,
+      "tag": "0018_abandoned_checkouts",
+      "breakpoints": false
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796100700000,
+      "tag": "0019_receipts_from_the_platform",
+      "breakpoints": false
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796100800000,
+      "tag": "0020_account_by_the_provider",
+      "breakpoints": false
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796100900000,
+      "tag": "0021_card_links",
+      "breakpoints": false
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796101000000,
+      "tag": "0022_subscription_renewals",
+      "breakpoints": false
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796101100000,
+      "tag": "0023_card_links_for_subscriptions",
+      "breakpoints": false
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796101200000,
+      "tag": "0024_card_links_by_the_database",
+      "breakpoints": false
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796400300000,
+      "tag": "0025_subscription_card_token_by_definer",
+      "breakpoints": false
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796400400000,
+      "tag": "0026_card_token_plain",
+      "breakpoints": false
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796400500000,
+      "tag": "0027_invoice_schedules_issue",
+      "breakpoints": false
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796400600000,
+      "tag": "0028_invoice_reminders_run",
+      "breakpoints": false
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796400700000,
+      "tag": "0029_reminded_days_by_definer",
+      "breakpoints": false
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796400800000,
+      "tag": "0030_checkout_reference",
+      "breakpoints": false
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796400900000,
+      "tag": "0031_subscription_anchor_and_checkout",
+      "breakpoints": false
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796401000000,
+      "tag": "0032_subscription_coupon_from",
+      "breakpoints": false
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796401200000,
+      "tag": "0034_export_owners",
+      "breakpoints": false
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796401300000,
+      "tag": "0035_members_plan_renewals",
+      "breakpoints": false
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796401400000,
+      "tag": "0036_payouts",
+      "breakpoints": false
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796401500000,
+      "tag": "0037_payment_disputes",
+      "breakpoints": false
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796401600000,
+      "tag": "0038_imported_payments",
+      "breakpoints": false
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796401700000,
+      "tag": "0039_documents",
+      "breakpoints": false
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1796401800000,
+      "tag": "0040_checkout_upsell",
+      "breakpoints": false
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796401900000,
+      "tag": "0041_subscription_period_end_switch",
+      "breakpoints": false
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796402000000,
+      "tag": "0042_checkout_return_url",
+      "breakpoints": false
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796402100000,
+      "tag": "0043_provider_keys",
+      "breakpoints": false
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1796402200000,
+      "tag": "0044_document_shown",
+      "breakpoints": false
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1796402300000,
+      "tag": "0045_charge_looks",
+      "breakpoints": false
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1796402400000,
+      "tag": "0046_gift_codes_masked",
+      "breakpoints": false
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1796402500000,
+      "tag": "0047_connections_follow_the_tool",
+      "breakpoints": false
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1797700000400,
+      "tag": "0048_connections_by_the_tool",
+      "breakpoints": false
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1797700100400,
+      "tag": "0049_snapshots_name_their_table",
+      "breakpoints": false
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1797700200400,
+      "tag": "0050_charge_looks_every_try",
+      "breakpoints": false
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1797800000000,
+      "tag": "0051_sale_tax_basis",
+      "breakpoints": false
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1797800000100,
+      "tag": "0052_charge_looks_wait_while_charging_held",
+      "breakpoints": false
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1797800000200,
+      "tag": "0053_charge_looks_in_the_trash",
+      "breakpoints": false
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1797800000300,
+      "tag": "0054_estimate_recipient_tokens",
+      "breakpoints": false
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1797800000400,
+      "tag": "0055_refund_looks",
+      "breakpoints": false
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1797800000500,
+      "tag": "0056_link_names",
+      "breakpoints": false
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1797800000600,
+      "tag": "0057_document_fields",
+      "breakpoints": false
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1797800000700,
+      "tag": "0058_document_deliveries",
+      "breakpoints": false
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1797800000800,
+      "tag": "0059_document_erasure",
+      "breakpoints": false
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1797800000900,
+      "tag": "0060_document_erasure_shown",
+      "breakpoints": false
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1797800001000,
+      "tag": "0061_manual_methods",
+      "breakpoints": false
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1797800001100,
+      "tag": "0070_schedule_names",
+      "breakpoints": false
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1797900000000,
+      "tag": "0071_sales_failed_by_the_provider",
+      "breakpoints": false
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1797900000100,
+      "tag": "0072_invoice_terms",
+      "breakpoints": false
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1797900000200,
+      "tag": "0073_invoice_settings",
+      "breakpoints": false
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1797900000300,
+      "tag": "0074_coupon_names",
+      "breakpoints": false
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1797900000400,
+      "tag": "0075_product_details",
+      "breakpoints": false
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1797900000500,
+      "tag": "0076_money_erasure",
+      "breakpoints": false
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1797900000600,
+      "tag": "0077_subscription_paid_up",
+      "breakpoints": false
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1797900000700,
+      "tag": "0078_product_import_keys",
+      "breakpoints": false
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1797900000800,
+      "tag": "0079_invoice_templates",
+      "breakpoints": false
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1797900005000,
+      "tag": "0080_invoice_subscription",
+      "breakpoints": false
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1797900005100,
+      "tag": "0081_manual_release_days",
+      "breakpoints": false
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1797900005200,
+      "tag": "0082_erased_cards_detached",
+      "breakpoints": false
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1797900005300,
+      "tag": "0083_erased_invoice_attachments",
+      "breakpoints": false
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1797900005400,
+      "tag": "0084_invoice_viewed_mark",
+      "breakpoints": false
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1797900005500,
+      "tag": "0085_estimate_title_terms",
+      "breakpoints": false
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1797900005600,
+      "tag": "0086_erased_attachment_names",
+      "breakpoints": false
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1797900005700,
+      "tag": "0087_checkouts_closed",
+      "breakpoints": false
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1797900005800,
+      "tag": "0088_product_imports",
+      "breakpoints": false
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1797900005900,
+      "tag": "0089_checkout_theme",
+      "breakpoints": false
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1797900006000,
+      "tag": "0090_processing_fees",
+      "breakpoints": false
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1797900006100,
+      "tag": "0091_subscription_created_once",
+      "breakpoints": false
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1797900006200,
+      "tag": "0092_estimate_viewed_mark",
+      "breakpoints": false
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1797900006300,
+      "tag": "0093_product_reviews",
+      "breakpoints": false
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1797900006400,
+      "tag": "0094_coupon_expiries",
+      "breakpoints": false
+    },
+    {
+      "idx": 85,
+      "version": "7",
+      "when": 1797900006500,
+      "tag": "0095_dispute_ids",
+      "breakpoints": false
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1797900006600,
+      "tag": "0096_subscription_unit_amount",
+      "breakpoints": false
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1797900006700,
+      "tag": "0097_subscription_coupon_share",
+      "breakpoints": false
+    }
+  ]
+}

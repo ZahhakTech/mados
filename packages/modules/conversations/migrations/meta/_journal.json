@@ -1,0 +1,377 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794450000000,
+      "tag": "0001_conversations",
+      "breakpoints": false
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795150000000,
+      "tag": "0002_sealed_signing_secret",
+      "breakpoints": false
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795160000000,
+      "tag": "0003_move_rules",
+      "breakpoints": false
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795310000000,
+      "tag": "0004_ticket_links",
+      "breakpoints": false
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795500000000,
+      "tag": "0005_channels",
+      "breakpoints": false
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795600000000,
+      "tag": "0006_new_chat_limits",
+      "breakpoints": false
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795610000000,
+      "tag": "0007_plain_columns",
+      "breakpoints": false
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795700000000,
+      "tag": "0008_bulk_sends",
+      "breakpoints": false
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795720000000,
+      "tag": "0009_inbound_by_contact",
+      "breakpoints": false
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795740000000,
+      "tag": "0010_comment_conversations",
+      "breakpoints": false
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795800000000,
+      "tag": "0011_synced_mail_sight",
+      "breakpoints": false
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795900000000,
+      "tag": "0012_private_activity",
+      "breakpoints": false
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795900100000,
+      "tag": "0013_private_activity_own",
+      "breakpoints": false
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795900200000,
+      "tag": "0014_connections_by_module",
+      "breakpoints": false
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796100000000,
+      "tag": "0015_connections_of_its_own",
+      "breakpoints": false
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796100100000,
+      "tag": "0016_connections_backfill",
+      "breakpoints": false
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796100200000,
+      "tag": "0017_ai_replies",
+      "breakpoints": false
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796100300000,
+      "tag": "0018_own_account",
+      "breakpoints": false
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796100400000,
+      "tag": "0019_sender_authentication",
+      "breakpoints": false
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796100500000,
+      "tag": "0020_new_account_text_volume",
+      "breakpoints": false
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796100600000,
+      "tag": "0021_text_volume_for_every_sender",
+      "breakpoints": false
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796100700000,
+      "tag": "0022_still_due",
+      "breakpoints": false
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796100800000,
+      "tag": "0023_feedback_entries",
+      "breakpoints": false
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796100900000,
+      "tag": "0024_inbox_counts",
+      "breakpoints": false
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796101000000,
+      "tag": "0025_chat_widget_settings",
+      "breakpoints": false
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796102000000,
+      "tag": "0026_unread_index",
+      "breakpoints": false
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796102100000,
+      "tag": "0027_connections_follow_the_tool",
+      "breakpoints": false
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1797700000100,
+      "tag": "0028_connections_by_the_tool",
+      "breakpoints": false
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1797800000000,
+      "tag": "0029_text_volume_by_day",
+      "breakpoints": false
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797900000000,
+      "tag": "0030_text_day_taken_at_commit",
+      "breakpoints": false
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1797910000000,
+      "tag": "0031_cancelled_texts_give_back_their_day",
+      "breakpoints": false
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797920000000,
+      "tag": "0032_a_text_brought_back_holds_to_its_day",
+      "breakpoints": false
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797921000000,
+      "tag": "0033_trashed_texts_hold_no_place",
+      "breakpoints": false
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797922000000,
+      "tag": "0034_complained_messages",
+      "breakpoints": false
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797923000000,
+      "tag": "0035_message_send_text",
+      "breakpoints": false
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797924000000,
+      "tag": "0036_message_status_reason",
+      "breakpoints": false
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797934000000,
+      "tag": "0037_conversation_exports",
+      "breakpoints": false
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797934100000,
+      "tag": "0038_live_chat_ratings",
+      "breakpoints": false
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797934200000,
+      "tag": "0039_widget_ai_notice_off",
+      "breakpoints": false
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1797934300000,
+      "tag": "0040_live_chat_uploads",
+      "breakpoints": false
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797934400000,
+      "tag": "0041_snippet_subject",
+      "breakpoints": false
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797934500000,
+      "tag": "0042_conversation_sla",
+      "breakpoints": false
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797934600000,
+      "tag": "0043_manual_actions",
+      "breakpoints": false
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797934700000,
+      "tag": "0044_team_chats",
+      "breakpoints": false
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797934800000,
+      "tag": "0045_team_chat_members_files",
+      "breakpoints": false
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1797934900000,
+      "tag": "0046_texts_by_time",
+      "breakpoints": false
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1798600000100,
+      "tag": "0047_copies_not_sent",
+      "breakpoints": false
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1798600100100,
+      "tag": "0048_whatsapp_standing",
+      "breakpoints": false
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1798600200100,
+      "tag": "0049_sender_picked",
+      "breakpoints": false
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1798600300100,
+      "tag": "0050_shared_and_reactions",
+      "breakpoints": false
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1798600400100,
+      "tag": "0051_bulk_destinations",
+      "breakpoints": false
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1798600500100,
+      "tag": "0052_page_webhook_fields",
+      "breakpoints": false
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1798600600100,
+      "tag": "0053_missed_calls_have_no_recording",
+      "breakpoints": false
+    }
+  ]
+}

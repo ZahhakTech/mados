@@ -1,0 +1,71 @@
+// Copyright (c) 2026 Hachly Limited and contributors
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms: see LICENSE-EXCEPTION.md and NOTICE
+
+import { defaultDensity } from '@mados/ui';
+import { isTimeZone } from '@mados/shared/local-time';
+import { deviceHourCycle, deviceTimeZone, type HourCycle } from './i18n/format.ts';
+import { isLocale, SOURCE_LOCALE, textDirection, type Locale } from './i18n/translator.ts';
+
+export type ThemeChoice = 'light' | 'dark' | 'system';
+export type Density = 'compact' | 'comfortable';
+
+export interface Preferences {
+  locale: Locale;
+  theme: ThemeChoice;
+  density: Density;
+  timeZone: string;
+  hourCycle: HourCycle;
+}
+
+export const STORAGE_KEY = 'mados.preferences';
+
+export function defaultPreferences(timeZone = deviceTimeZone()): Preferences {
+  return { locale: SOURCE_LOCALE, theme: 'light', density: defaultDensity, timeZone, hourCycle: deviceHourCycle() };
+}
+
+export function parsePreferences(saved: string | null, defaults: Preferences = defaultPreferences()): Preferences {
+  let raw: unknown;
+  try {
+    raw = saved ? JSON.parse(saved) : {};
+  } catch {
+    raw = {};
+  }
+  const value = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>;
+  const pick = <T extends string>(key: string, allowed: readonly T[], fallback: T): T =>
+    allowed.includes(value[key] as T) ? (value[key] as T) : fallback;
+  const timeZone = value['timeZone'];
+  return {
+    locale: isLocale(value['locale']) ? value['locale'] : defaults.locale,
+    theme: pick('theme', ['light', 'dark', 'system'], defaults.theme),
+    density: pick('density', ['compact', 'comfortable'], defaults.density),
+    timeZone: typeof timeZone === 'string' && isTimeZone(timeZone) ? timeZone : defaults.timeZone,
+    hourCycle: pick('hourCycle', ['h12', 'h23'], defaults.hourCycle),
+  };
+}
+
+export function resolveTheme(choice: ThemeChoice, deviceIsDark: boolean): 'light' | 'dark' {
+  return choice === 'system' ? (deviceIsDark ? 'dark' : 'light') : choice;
+}
+
+export interface RootElement {
+  lang: string;
+  dir: string;
+  classList: { toggle: (name: string, force?: boolean) => boolean };
+  setAttribute: (name: string, value: string) => void;
+}
+
+const STAFF_PATHS = ['/s/', '/agency', '/operator', '/gallery', '/first-run', '/sign-up', '/l/'] as const;
+
+export function isPublicPath(pathname: string): boolean {
+  return pathname !== '/' && !STAFF_PATHS.some((p) => pathname.startsWith(p));
+}
+
+export function applyPreferences(root: RootElement, prefs: Preferences, deviceIsDark: boolean, publicPage = false): void {
+  const theme = publicPage ? 'light' : resolveTheme(prefs.theme, deviceIsDark);
+  root.lang = prefs.locale;
+  root.dir = textDirection(prefs.locale);
+  root.classList.toggle('dark', theme === 'dark');
+  root.classList.toggle('light', theme === 'light');
+  root.setAttribute('data-density', prefs.density);
+}

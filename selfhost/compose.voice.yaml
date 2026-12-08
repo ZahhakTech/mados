@@ -1,0 +1,74 @@
+# Copyright (c) 2026 Hachly Limited and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
+services:
+  app:
+    environment:
+      VOICE_WORKER_URL: http://voice-worker:8080
+  sip:
+    image: livekit/sip:v1.22.0@sha256:ccca91b38e57b0565d965ee8e7db698f0d7fd1a44a4018c4cacae14eb95bed10
+    configs:
+      - source: livekit-sip
+        target: /sip/config.yaml
+    ports:
+      - "${MADOS_BIND_ADDRESS:-127.0.0.1}:5060:5060/tcp"
+      - "${MADOS_BIND_ADDRESS:-127.0.0.1}:5060:5060/udp"
+      - "${MADOS_BIND_ADDRESS:-127.0.0.1}:10000-10099:10000-10099/udp"
+    networks: [default, livekit-store]
+    depends_on:
+      livekit: { condition: service_started }
+      livekit-redis: { condition: service_healthy }
+    restart: unless-stopped
+  voice-worker:
+    image: mados-app:selfhost
+    pull_policy: never
+    entrypoint: [node, apps/voice-worker/src/main.ts, start]
+    environment:
+      PORT: "8080"
+      LIVEKIT_URL: ws://livekit:7880
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
+      LIVEKIT_PROJECT: ${LIVEKIT_PROJECT:-selfhost}
+      VOICE_EVENT_SECRET: ${VOICE_EVENT_SECRET}
+      VOICE_EVENTS_URL: http://app:8080/live-ai-agents/rooms/receive
+      GOOGLE_CLOUD_PROJECT: ${GOOGLE_CLOUD_PROJECT:-${VERTEX_PROJECT:-}}
+      GEMINI_API_KEY:
+      PHONIC_API_KEY:
+      DEEPGRAM_API_KEY:
+      ELEVEN_API_KEY:
+      FISH_API_KEY:
+      VOICE_MODEL:
+      VOICE_MODEL_LOCATION:
+      VOICE_PLANNER_MODEL:
+      VOICE_HANDOVER:
+    depends_on:
+      livekit: { condition: service_started }
+      app: { condition: service_healthy }
+    restart: unless-stopped
+  sip-setup:
+    profiles: [sip-setup]
+    image: mados-app:selfhost
+    pull_policy: never
+    entrypoint: [node, apps/voice-worker/src/setup-sip.ts]
+    environment:
+      LIVEKIT_URL: http://livekit:7880
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
+      TWILIO_SIP_USERNAME:
+      TWILIO_SIP_PASSWORD:
+    depends_on:
+      livekit: { condition: service_started }
+      sip: { condition: service_started }
+
+configs:
+  livekit-sip:
+    content: |
+      api_key: "${LIVEKIT_API_KEY}"
+      api_secret: "${LIVEKIT_API_SECRET}"
+      ws_url: ws://livekit:7880
+      redis:
+        address: livekit-redis:6379
+        password: "${MADOS_LIVEKIT_REDIS_PASSWORD}"
+      sip_port: 5060
+      rtp_port: 10000-10099
+      use_external_ip: ${MADOS_SIP_USE_EXTERNAL_IP:-false}

@@ -1,0 +1,41 @@
+{
+  "name": "@mados/mail-sync",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "mados": {
+    "migrations": {
+      "table": "__mail_sync_migrations",
+      "after": [
+        "@mados/db"
+      ]
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc -p . --pretty false",
+    "lint": "eslint --max-warnings 0 --format ../../../tools/agent/eslint-formatter.cjs .",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@mados/db": "workspace:*",
+    "@mados/shared": "workspace:*",
+    "html-to-text": "catalog:",
+    "imapflow": "catalog:",
+    "jose": "catalog:",
+    "nodemailer": "catalog:",
+    "pg": "catalog:",
+    "postal-mime": "catalog:"
+  },
+  "devDependencies": {
+    "@types/html-to-text": "catalog:",
+    "@types/node": "catalog:",
+    "@types/pg": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "about": "What pnpm tla runs for the workflow engine model. expect is \"pass\", or the one property the broken variant must violate.",
+  "spec": "Engine.tla",
+  "default": [
+    {
+      "name": "engine safety",
+      "config": "Engine.cfg",
+      "expect": "pass"
+    },
+    {
+      "name": "engine marketing",
+      "config": "Marketing.cfg",
+      "expect": "pass"
+    },
+    {
+      "name": "engine variant no-fence",
+      "config": "variants/no-fence.cfg",
+      "expect": {
+        "violates": "SendAtMostOnce"
+      }
+    },
+    {
+      "name": "engine variant no-watchdog",
+      "config": "variants/no-watchdog.cfg",
+      "expect": {
+        "violates": "SendAtMostOnce"
+      }
+    },
+    {
+      "name": "engine variant short-quarantine",
+      "config": "variants/short-quarantine.cfg",
+      "expect": {
+        "violates": "SendAtMostOnce"
+      }
+    },
+    {
+      "name": "engine variant no-operation-id",
+      "config": "variants/no-operation-id.cfg",
+      "expect": {
+        "violates": "EffectAtMostOnce"
+      }
+    },
+    {
+      "name": "engine variant enrol-per-version",
+      "config": "variants/enrol-per-version.cfg",
+      "expect": {
+        "violates": "OneEnrollmentPerEvent"
+      }
+    },
+    {
+      "name": "engine variant live-version",
+      "config": "variants/live-version.cfg",
+      "expect": {
+        "violates": "PinnedVersion"
+      }
+    },
+    {
+      "name": "engine reaches: finishes",
+      "config": "reach/NothingFinishes.cfg",
+      "expect": {
+        "violates": "NothingFinishes"
+      }
+    },
+    {
+      "name": "engine reaches: resends",
+      "config": "reach/NothingResent.cfg",
+      "expect": {
+        "violates": "NothingResent"
+      }
+    },
+    {
+      "name": "engine reaches: finds a send",
+      "config": "reach/NothingFound.cfg",
+      "expect": {
+        "violates": "NothingFound"
+      }
+    },
+    {
+      "name": "engine reaches: stalls past the bound",
+      "config": "reach/NoWatchdogKill.cfg",
+      "expect": {
+        "violates": "NoWatchdogKill"
+      }
+    }
+  ],
+  "big": []
+}

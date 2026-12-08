@@ -1,0 +1,58 @@
+# Copyright (c) 2026 Hachly Limited and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+{
+	admin off
+	on_demand_tls {
+		ask http://app:8080/_tls/ask
+	}
+}
+
+(app) {
+	request_header -Forwarded
+	request_header -X-Forwarded-Host
+	request_header -X-Zitadel-Instance-Host
+	request_header -X-Zitadel-Public-Host
+	request_header -X-Mados-Instance-Host
+	request_header -X-Mados-Public-Host
+
+	encode {
+		zstd
+		gzip
+		match {
+			header Content-Type text/html*
+			header Content-Type text/css*
+			header Content-Type text/javascript*
+			header Content-Type application/javascript*
+			header Content-Type application/json*
+			header Content-Type image/svg+xml*
+		}
+	}
+
+	handle /_tls/* {
+		respond 404
+	}
+	handle /connection/websocket {
+		reverse_proxy centrifugo:8000
+	}
+	handle {
+		reverse_proxy app:8080
+	}
+}
+
+{$MADOS_APP_HOST:localhost} {
+	tls {$MADOS_TLS}
+	import app
+}
+
+https:// {
+	tls {$MADOS_TLS} {
+		on_demand
+	}
+	import app
+}
+
+http:// {
+	redir https://{host}{uri} 308
+}
+
+import /etc/caddy/optional/*.caddy

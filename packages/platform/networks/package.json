@@ -1,0 +1,37 @@
+{
+  "name": "@mados/networks",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "mados": {
+    "migrations": {
+      "table": "__networks_migrations",
+      "after": [
+        "@mados/db"
+      ]
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc -p . --pretty false",
+    "lint": "eslint --max-warnings 0 --format ../../../tools/agent/eslint-formatter.cjs .",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@mados/code-runtime": "workspace:*",
+    "@mados/db": "workspace:*",
+    "@mados/engine": "workspace:*",
+    "@mados/shared": "workspace:*",
+    "pg": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@types/pg": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

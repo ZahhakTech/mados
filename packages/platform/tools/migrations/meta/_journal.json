@@ -1,0 +1,153 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794009660000,
+      "tag": "0001_notes",
+      "breakpoints": false
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794009720000,
+      "tag": "0002_tool_operations",
+      "breakpoints": false
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794096060000,
+      "tag": "0003_sealed_principal",
+      "breakpoints": false
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794810000000,
+      "tag": "0004_operation_entry",
+      "breakpoints": false
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794820000000,
+      "tag": "0005_move_rules",
+      "breakpoints": false
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795400000000,
+      "tag": "0006_operations_hot_path",
+      "breakpoints": false
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795540000000,
+      "tag": "0007_purge_keeps",
+      "breakpoints": false
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795550000000,
+      "tag": "0008_purge_operations",
+      "breakpoints": false
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795550100000,
+      "tag": "0009_tool_rights",
+      "breakpoints": false
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796200000000,
+      "tag": "0010_sent_once",
+      "breakpoints": false
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796300000000,
+      "tag": "0011_tool_rights_own",
+      "breakpoints": false
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796300100000,
+      "tag": "0012_key_quota_shared",
+      "breakpoints": false
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796500200000,
+      "tag": "0013_operations_of_a_created_account",
+      "breakpoints": false
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796500300000,
+      "tag": "0014_ingress_quota",
+      "breakpoints": false
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796500400000,
+      "tag": "0015_attempts",
+      "breakpoints": false
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796500600000,
+      "tag": "0016_operations_of_a_signed_in_visitor",
+      "breakpoints": false
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796500700000,
+      "tag": "0017_attempts_forgotten",
+      "breakpoints": false
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796500800000,
+      "tag": "0018_operation_leases",
+      "breakpoints": false
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796500900000,
+      "tag": "0019_operation_never_again",
+      "breakpoints": false
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796500901000,
+      "tag": "0020_visitor_quota",
+      "breakpoints": false
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796501100000,
+      "tag": "0021_inbound_raw",
+      "breakpoints": false
+    }
+  ]
+}

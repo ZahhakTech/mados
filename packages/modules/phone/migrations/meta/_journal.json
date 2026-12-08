@@ -1,0 +1,160 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794614400000,
+      "tag": "0001_phone",
+      "breakpoints": false
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794618000000,
+      "tag": "0002_phone_holds",
+      "breakpoints": false
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794628000000,
+      "tag": "0003_move_rules",
+      "breakpoints": false
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794628100000,
+      "tag": "0004_move_number_checks_the_caller",
+      "breakpoints": false
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794628200000,
+      "tag": "0005_connections_by_module",
+      "breakpoints": false
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794628300000,
+      "tag": "0006_account_rows_at_account_scope",
+      "breakpoints": false
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796100400000,
+      "tag": "0007_connections_of_its_own",
+      "breakpoints": false
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796100500000,
+      "tag": "0008_connections_backfill",
+      "breakpoints": false
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796100600000,
+      "tag": "0009_new_account_number_cap",
+      "breakpoints": false
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796400200000,
+      "tag": "0010_bought_numbers_recorded",
+      "breakpoints": false
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796400300000,
+      "tag": "0011_released_numbers_recorded",
+      "breakpoints": false
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796500200000,
+      "tag": "0012_call_blocks",
+      "breakpoints": false
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796500300000,
+      "tag": "0013_connections_follow_the_tool",
+      "breakpoints": false
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797700000000,
+      "tag": "0014_connections_by_the_tool",
+      "breakpoints": false
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797700100000,
+      "tag": "0015_account_phone_overview",
+      "breakpoints": false
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797700200000,
+      "tag": "0016_telnyx_commands",
+      "breakpoints": false
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797700300000,
+      "tag": "0017_telnyx_move_rules",
+      "breakpoints": false
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797700400000,
+      "tag": "0018_telnyx_room_recording",
+      "breakpoints": false
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797700500000,
+      "tag": "0019_telnyx_leg_recording_stop",
+      "breakpoints": false
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797700600000,
+      "tag": "0020_monthly_fees",
+      "breakpoints": false
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797700700000,
+      "tag": "0021_definers_pg_temp",
+      "breakpoints": false
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797700800000,
+      "tag": "0022_leg_blocks",
+      "breakpoints": false
+    }
+  ]
+}

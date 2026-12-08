@@ -1,0 +1,223 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795520000000,
+      "tag": "0001_billing",
+      "breakpoints": false
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795530000000,
+      "tag": "0002_activity_log_by_time",
+      "breakpoints": false
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795540000000,
+      "tag": "0003_purge_keeps",
+      "breakpoints": false
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795540100000,
+      "tag": "0004_account_scope",
+      "breakpoints": false
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795540200000,
+      "tag": "0005_moves_numbers_and_reopened",
+      "breakpoints": false
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795540300000,
+      "tag": "0006_definer_writes",
+      "breakpoints": false
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795540400000,
+      "tag": "0007_money_by_definers",
+      "breakpoints": false
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795540500000,
+      "tag": "0008_invoices_built_by_definers",
+      "breakpoints": false
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795540600000,
+      "tag": "0009_moves_bound_and_tax_kept",
+      "breakpoints": false
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795540700000,
+      "tag": "0010_resale_charges",
+      "breakpoints": false
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795540800000,
+      "tag": "0011_staff_and_limits",
+      "breakpoints": false
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795540900000,
+      "tag": "0012_resale_line_kind",
+      "breakpoints": false
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795541000000,
+      "tag": "0013_signup_trial",
+      "breakpoints": false
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795541100000,
+      "tag": "0014_plan_codes",
+      "breakpoints": false
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795541200000,
+      "tag": "0015_signup_needs_a_plan",
+      "breakpoints": false
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1795541300000,
+      "tag": "0016_off_when_written",
+      "breakpoints": false
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1795541400000,
+      "tag": "0017_move_voids_unpaid",
+      "breakpoints": false
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1795541500000,
+      "tag": "0018_free_and_launch_prices",
+      "breakpoints": false
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795541600000,
+      "tag": "0019_old_plans_moved",
+      "breakpoints": false
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1795541700000,
+      "tag": "0020_confirmed_invoice_card",
+      "breakpoints": false
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1795541800000,
+      "tag": "0021_start_charge_attempts",
+      "breakpoints": false
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1795541900000,
+      "tag": "0022_running_plan_features",
+      "breakpoints": false
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797840018000,
+      "tag": "0023_paid_signup_workspace_capacity",
+      "breakpoints": false
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797840026100,
+      "tag": "0024_resale_charge_attempts",
+      "breakpoints": false
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797900000000,
+      "tag": "0025_mail_sends",
+      "breakpoints": false
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797900100000,
+      "tag": "0026_open_charge_attempts",
+      "breakpoints": false
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797900200000,
+      "tag": "0027_founding_cohorts",
+      "breakpoints": false
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1797900300000,
+      "tag": "0028_yearly_billing",
+      "breakpoints": false
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1797900400000,
+      "tag": "0029_mail_claim",
+      "breakpoints": false
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797900500000,
+      "tag": "0030_unpaid_pause_and_move_charges",
+      "breakpoints": false
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1797900600000,
+      "tag": "0031_operator_paid_accounts",
+      "breakpoints": false
+    }
+  ]
+}

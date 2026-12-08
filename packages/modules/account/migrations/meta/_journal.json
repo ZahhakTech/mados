@@ -1,0 +1,524 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794441600000,
+      "tag": "0001_account",
+      "breakpoints": false
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794528000000,
+      "tag": "0002_handovers_both_sides",
+      "breakpoints": false
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794538000000,
+      "tag": "0003_move_rules",
+      "breakpoints": false
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794548000000,
+      "tag": "0004_handover_names",
+      "breakpoints": false
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794558000000,
+      "tag": "0005_handover_rows_checked",
+      "breakpoints": false
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795540000000,
+      "tag": "0006_purge_keeps",
+      "breakpoints": false
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795540100000,
+      "tag": "0007_close_by_function",
+      "breakpoints": false
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795550100000,
+      "tag": "0008_closed_now",
+      "breakpoints": false
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795550200000,
+      "tag": "0009_final_close_stays",
+      "breakpoints": false
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795560200000,
+      "tag": "0010_plan_payments",
+      "breakpoints": false
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795570200000,
+      "tag": "0011_plan_payments_by_definer",
+      "breakpoints": false
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795612100000,
+      "tag": "0012_sub_account_trash_by_definer",
+      "breakpoints": false
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795612700000,
+      "tag": "0013_signups_from_visitors",
+      "breakpoints": false
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795614100000,
+      "tag": "0014_sub_accounts_by_definer",
+      "breakpoints": false
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795616100000,
+      "tag": "0015_client_plan_sets_up_signups",
+      "breakpoints": false
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1795616200000,
+      "tag": "0016_plan_room_and_pause_by_definer",
+      "breakpoints": false
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1795616300000,
+      "tag": "0017_handovers_check_the_caller",
+      "breakpoints": false
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1795617000000,
+      "tag": "0018_plan_role_may",
+      "breakpoints": false
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795617100000,
+      "tag": "0019_requests_keep_the_lock",
+      "breakpoints": false
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1795617200000,
+      "tag": "0020_account_rows_at_account_scope",
+      "breakpoints": false
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796100000000,
+      "tag": "0021_request_steps_keep_the_lock",
+      "breakpoints": false
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796100100000,
+      "tag": "0022_signups_paid_on_the_providers_word",
+      "breakpoints": false
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796100200000,
+      "tag": "0023_brand_and_locks_by_definer",
+      "breakpoints": false
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796100300000,
+      "tag": "0024_module_switches_by_definer",
+      "breakpoints": false
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796300200000,
+      "tag": "0025_signup_saves_the_card",
+      "breakpoints": false
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796400100000,
+      "tag": "0026_seats_count_invitations",
+      "breakpoints": false
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796400200000,
+      "tag": "0027_signups_read_at_account_scope",
+      "breakpoints": false
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796500500000,
+      "tag": "0028_creating_accounts",
+      "breakpoints": false
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796500700000,
+      "tag": "0029_account_signups",
+      "breakpoints": false
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796500900000,
+      "tag": "0030_first_run_takes_the_install_host",
+      "breakpoints": false
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796501000000,
+      "tag": "0031_reach_tests_a_null_never_passes",
+      "breakpoints": false
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796502000000,
+      "tag": "0032_signup_token_hash_plain",
+      "breakpoints": false
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796502100000,
+      "tag": "0033_rebilling_terms",
+      "breakpoints": false
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796502200000,
+      "tag": "0034_resold_apps_end_on_time",
+      "breakpoints": false
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796502300000,
+      "tag": "0035_signup_limit_per_email",
+      "breakpoints": false
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796502400000,
+      "tag": "0036_handover_ends_resold_apps",
+      "breakpoints": false
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796502500000,
+      "tag": "0037_seats_counted_before_renewal",
+      "breakpoints": false
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796502600000,
+      "tag": "0038_whole_account_settings",
+      "breakpoints": false
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1796502700000,
+      "tag": "0039_resold_products_keep_their_payment_account",
+      "breakpoints": false
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796502800000,
+      "tag": "0040_resold_payment_account_set_once",
+      "breakpoints": false
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796502900000,
+      "tag": "0041_provider_references_on_subscriptions",
+      "breakpoints": false
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796503000000,
+      "tag": "0042_subscription_money_once",
+      "breakpoints": false
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1796503100000,
+      "tag": "0043_signup_kind",
+      "breakpoints": false
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1796503200000,
+      "tag": "0044_switch_to_agency",
+      "breakpoints": false
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797840000000,
+      "tag": "0045_payment_keeps_its_payment_account",
+      "breakpoints": false
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1797840001000,
+      "tag": "0046_handover_ends_plans_at_provider",
+      "breakpoints": false
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1797840002000,
+      "tag": "0047_signup_link_check",
+      "breakpoints": false
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1797840003000,
+      "tag": "0048_rebilling_currency",
+      "breakpoints": false
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1797840004000,
+      "tag": "0049_rebilling_setting_cleared",
+      "breakpoints": false
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1797840005000,
+      "tag": "0050_client_contact",
+      "breakpoints": false
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1797840006000,
+      "tag": "0051_client_limits",
+      "breakpoints": false
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1797840007000,
+      "tag": "0052_plan_period_ends_on_time",
+      "breakpoints": false
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1797840008000,
+      "tag": "0053_account_profile",
+      "breakpoints": false
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1797840009000,
+      "tag": "0054_rebilling_follows_the_running_plan",
+      "breakpoints": false
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1797840010000,
+      "tag": "0055_agency_operating_business",
+      "breakpoints": false
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1797840011000,
+      "tag": "0056_open_legacy_agency_business",
+      "breakpoints": false
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1797840012000,
+      "tag": "0057_client_plan_purchaser_invitation",
+      "breakpoints": false
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1797840013000,
+      "tag": "0058_client_plan_restart",
+      "breakpoints": false
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1797840014000,
+      "tag": "0059_restart_checkout_page",
+      "breakpoints": false
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1797840015000,
+      "tag": "0060_reseller_signup_capacity",
+      "breakpoints": false
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1797840016000,
+      "tag": "0061_client_plan_restart_quote",
+      "breakpoints": false
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1797840017000,
+      "tag": "0062_signup_checkout_terms",
+      "breakpoints": false
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1797840019000,
+      "tag": "0063_paid_signup_workspace_reservation",
+      "breakpoints": false
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1797840020000,
+      "tag": "0064_restart_payment_worker_compatibility",
+      "breakpoints": false
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1797840021000,
+      "tag": "0065_checkout_terms_across_workers",
+      "breakpoints": false
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1797840022000,
+      "tag": "0066_rolling_purchaser_invitation",
+      "breakpoints": false
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1797840023000,
+      "tag": "0067_restart_checkout_bearer",
+      "breakpoints": false
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1797840024000,
+      "tag": "0068_client_plan_coupon_prices",
+      "breakpoints": false
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1797840025000,
+      "tag": "0069_pending_seat_renewals",
+      "breakpoints": false
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1797840026000,
+      "tag": "0070_once_per_paid_receipt",
+      "breakpoints": false
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1797840027000,
+      "tag": "0071_seller_refunds_and_disputes",
+      "breakpoints": false
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1797840028000,
+      "tag": "0072_accounts_for_operators",
+      "breakpoints": false
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1797840029000,
+      "tag": "0073_account_currency",
+      "breakpoints": false
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1797840030000,
+      "tag": "0074_operator_paid_accounts",
+      "breakpoints": false
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+Book a table: https://oldmill.example/book
+
+See the menu: https://oldmill.example/menu
+
+Visit us: https://oldmill.example/visit

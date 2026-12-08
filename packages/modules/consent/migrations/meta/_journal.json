@@ -1,0 +1,97 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794614400000,
+      "tag": "0001_consent",
+      "breakpoints": false
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794618000000,
+      "tag": "0002_consent_confirmations",
+      "breakpoints": false
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794621600000,
+      "tag": "0003_consent_moves_with_its_sub_account",
+      "breakpoints": false
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794625200000,
+      "tag": "0004_consent_dnd_baseline",
+      "breakpoints": false
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794628800000,
+      "tag": "0005_consent_email_rule",
+      "breakpoints": false
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795540000000,
+      "tag": "0006_purge_keeps",
+      "breakpoints": false
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795540100000,
+      "tag": "0007_draft_business_in_reach",
+      "breakpoints": false
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795540200000,
+      "tag": "0008_account_rows_at_account_scope",
+      "breakpoints": false
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795540300000,
+      "tag": "0009_withdrawals_replayed",
+      "breakpoints": false
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795540400000,
+      "tag": "0010_sending_businesses_in_reach",
+      "breakpoints": false
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795540500000,
+      "tag": "0011_ai_disclosure_off",
+      "breakpoints": false
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795540600000,
+      "tag": "0012_recording_notice_off",
+      "breakpoints": false
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795540700000,
+      "tag": "0013_text_opt_outs_by_time",
+      "breakpoints": false
+    }
+  ]
+}

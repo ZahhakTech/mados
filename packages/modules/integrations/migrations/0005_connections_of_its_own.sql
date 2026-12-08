@@ -1,0 +1,29 @@
+-- Copyright (c) 2026 Hachly Limited and contributors
+-- SPDX-License-Identifier: AGPL-3.0-only
+-- Additional terms: see LICENSE-EXCEPTION.md and NOTICE
+
+CREATE OR REPLACE FUNCTION public.integrations_connection_add(p_id uuid, p_provider text, p_ref text, p_secret_id uuid) RETURNS uuid
+  LANGUAGE plpgsql
+  SECURITY DEFINER
+  SET search_path = pg_catalog, pg_temp
+  AS $$
+BEGIN
+  IF NOT (permissions.caller_may('integrations', 'manage-settings')) THEN
+    RAISE EXCEPTION 'only a caller whose Role may manage Slack, or use it to take a revoked connection away adds this connection' USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  RETURN tenancy.provider_connection_add(p_id, p_provider, p_ref, p_secret_id, 'integrations');
+END
+$$;
+
+CREATE OR REPLACE FUNCTION public.integrations_connection_change(p_id uuid, p_secret_id uuid) RETURNS boolean
+  LANGUAGE plpgsql
+  SECURITY DEFINER
+  SET search_path = pg_catalog, pg_temp
+  AS $$
+BEGIN
+  IF NOT (CASE WHEN p_secret_id IS NULL THEN permissions.caller_may('integrations', 'manage-settings') OR permissions.caller_may('integrations', 'send') OR permissions.caller_may('integrations', 'view') ELSE permissions.caller_may('integrations', 'manage-settings') END) THEN
+    RAISE EXCEPTION 'only a caller whose Role may manage Slack, or use it to take a revoked connection away changes this connection' USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  RETURN tenancy.provider_connection_change(p_id, p_secret_id, 'integrations');
+END
+$$;

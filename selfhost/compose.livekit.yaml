@@ -1,0 +1,67 @@
+# Copyright (c) 2026 Hachly Limited and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
+services:
+  app:
+    environment:
+      LIVEKIT_URL: wss://${MADOS_LIVEKIT_HOST:?set the public RTC hostname}
+      LIVEKIT_API_URL: http://livekit:7880
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:?set the LiveKit API key}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:?set the LiveKit API secret}
+      LIVEKIT_PROJECT: ${LIVEKIT_PROJECT:-selfhost}
+      LIVEKIT_SIP_DOMAIN: ${LIVEKIT_SIP_DOMAIN:-${MADOS_LIVEKIT_HOST}}
+      VOICE_EVENT_SECRET: ${VOICE_EVENT_SECRET:?set the room-event signing secret}
+  caddy:
+    environment:
+      MADOS_LIVEKIT_HOST: ${MADOS_LIVEKIT_HOST}
+    volumes:
+      - ./livekit.Caddyfile:/etc/caddy/optional/livekit.caddy:ro
+  livekit-redis:
+    image: library/redis:8.6.8-alpine@sha256:91c71f9ea78fa3fe268ff832a985c48e592244f707993773f8b3e1b244ac1137
+    environment:
+      REDISCLI_AUTH: ${MADOS_LIVEKIT_REDIS_PASSWORD:?set the room store password}
+    command: [redis-server, --appendonly, "yes", --requirepass, "${MADOS_LIVEKIT_REDIS_PASSWORD}"]
+    volumes:
+      - livekit-redis:/data
+    networks: [livekit-store]
+    healthcheck:
+      test: [CMD-SHELL, 'test "$$(redis-cli --raw ping)" = PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+  livekit:
+    image: livekit/livekit-server:v1.13.11@sha256:25cd902de7cacbd5f1f779f6a6ac1eae20ba8f56b0935934ce6b0ab80d1e3d20
+    command: [--config, /etc/livekit.yaml]
+    configs:
+      - source: livekit-server
+        target: /etc/livekit.yaml
+    ports:
+      - "${MADOS_BIND_ADDRESS:-127.0.0.1}:7881:7881/tcp"
+      - "${MADOS_BIND_ADDRESS:-127.0.0.1}:7882:7882/udp"
+    networks: [default, livekit-store]
+    depends_on:
+      livekit-redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+configs:
+  livekit-server:
+    content: |
+      port: 7880
+      rtc:
+        tcp_port: 7881
+        udp_port: 7882
+        node_ip: "${MADOS_LIVEKIT_NODE_IP:?set the media IP participants can reach}"
+      redis:
+        address: livekit-redis:6379
+        password: "${MADOS_LIVEKIT_REDIS_PASSWORD}"
+      keys:
+        "${LIVEKIT_API_KEY}": "${LIVEKIT_API_SECRET}"
+
+networks:
+  livekit-store:
+    internal: true
+
+volumes:
+  livekit-redis:

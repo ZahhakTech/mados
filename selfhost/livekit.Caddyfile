@@ -1,0 +1,7 @@
+# Copyright (c) 2026 Hachly Limited and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
+{$MADOS_LIVEKIT_HOST} {
+	tls {$MADOS_TLS}
+	reverse_proxy livekit:7880
+}

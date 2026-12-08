@@ -1,0 +1,286 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1793836800000,
+      "tag": "0001_wallet",
+      "breakpoints": false
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793923200000,
+      "tag": "0002_wallet_tenancy",
+      "breakpoints": false
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794009600000,
+      "tag": "0003_wallet_tools",
+      "breakpoints": false
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794096000000,
+      "tag": "0004_offered_sub_account_settled",
+      "breakpoints": false
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794182400000,
+      "tag": "0005_settled_for_the_accepting_owner",
+      "breakpoints": false
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795540000000,
+      "tag": "0006_purge_keeps",
+      "breakpoints": false
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795540100000,
+      "tag": "0007_auto_recharge_runs",
+      "breakpoints": false
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795540200000,
+      "tag": "0008_auto_recharge_by_definer",
+      "breakpoints": false
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795540300000,
+      "tag": "0009_connections_by_module",
+      "breakpoints": false
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796100500000,
+      "tag": "0010_connections_of_its_own",
+      "breakpoints": false
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796100600000,
+      "tag": "0011_connections_backfill",
+      "breakpoints": false
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796200000000,
+      "tag": "0012_billing_card",
+      "breakpoints": false
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796300000000,
+      "tag": "0013_client_auto_recharge",
+      "breakpoints": false
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796300100000,
+      "tag": "0014_signup_card",
+      "breakpoints": false
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796300300000,
+      "tag": "0015_moves_release_client_settings",
+      "breakpoints": false
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796300400000,
+      "tag": "0016_card_worked_out_by_definer",
+      "breakpoints": false
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796300500000,
+      "tag": "0017_hour_closes_and_reconciled_days",
+      "breakpoints": false
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796300600000,
+      "tag": "0018_purge_keeps_the_ledger_only",
+      "breakpoints": false
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796400600000,
+      "tag": "0019_may_manage_asks_the_tools_right",
+      "breakpoints": false
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796400700000,
+      "tag": "0020_usage_by_reservation",
+      "breakpoints": false
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796400800000,
+      "tag": "0021_refund_requests",
+      "breakpoints": false
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796400900000,
+      "tag": "0022_dispute_wins_held",
+      "breakpoints": false
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796401000000,
+      "tag": "0023_rebilled_per_client",
+      "breakpoints": false
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796401200000,
+      "tag": "0024_settled_refuses_a_null_sub_account",
+      "breakpoints": false
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796401300000,
+      "tag": "0025_connections_follow_the_tool",
+      "breakpoints": false
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797700000500,
+      "tag": "0026_connections_by_the_tool",
+      "breakpoints": false
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797700000600,
+      "tag": "0027_purged_name",
+      "breakpoints": false
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1797980000000,
+      "tag": "0028_topup_target",
+      "breakpoints": false
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1797980001000,
+      "tag": "0029_refunds_wait_for_their_topup",
+      "breakpoints": false
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797980002000,
+      "tag": "0030_topup_entry_owed",
+      "breakpoints": false
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1797980003000,
+      "tag": "0031_refund_entry_owed",
+      "breakpoints": false
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797980004000,
+      "tag": "0032_reversal_request",
+      "breakpoints": false
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797980005000,
+      "tag": "0033_topup_charge_ref",
+      "breakpoints": false
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797980006000,
+      "tag": "0034_arrears",
+      "breakpoints": false
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797980007000,
+      "tag": "0035_supplier_rates",
+      "breakpoints": false
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797980008000,
+      "tag": "0036_loss_check",
+      "breakpoints": false
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797980009000,
+      "tag": "0037_auto_recharge_stops_for_a_dispute",
+      "breakpoints": false
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797980010000,
+      "tag": "0038_topup_tries",
+      "breakpoints": false
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797980011000,
+      "tag": "0039_reservation_rate",
+      "breakpoints": false
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1797980013000,
+      "tag": "0040_exchange_rates",
+      "breakpoints": false
+    }
+  ]
+}

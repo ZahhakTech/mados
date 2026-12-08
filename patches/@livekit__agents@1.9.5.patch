@@ -1,0 +1,210 @@
+diff --git a/dist/inference/eot/detector.cjs b/dist/inference/eot/detector.cjs
+index a01f2c132d897946be35a22e4698a51f4dce7030..8a30dfd1929a7c643e65307d5ec72b61cc37bed1 100644
+--- a/dist/inference/eot/detector.cjs
++++ b/dist/inference/eot/detector.cjs
+@@ -23,6 +23,7 @@ __export(detector_exports, {
+ });
+ module.exports = __toCommonJS(detector_exports);
+ var import_job = require("../../job.cjs");
++var import_warmup = require("../_warmup.cjs");
+ var import_log = require("../../log.cjs");
+ var import_types = require("../../types.cjs");
+ var import_utils = require("../../utils.cjs");
+@@ -94,6 +95,8 @@ class TurnDetector extends import_base.BaseStreamingTurnDetector {
+     this._warnThresholdOverride();
+     if (opts.executor !== void 0) {
+       this._executor = opts.executor;
++    } else if ((0, import_warmup._getLocalInferenceModule)() === void 0) {
++      this._executor = void 0;
+     } else {
+       try {
+         this._executor = (0, import_job.getJobContext)().inferenceExecutor;
+diff --git a/dist/inference/eot/detector.js b/dist/inference/eot/detector.js
+index c761856c7115e64e538f0fdc3c15efd09a4d8e60..c1538624d1e16d853b260e02379fdb989995585e 100644
+--- a/dist/inference/eot/detector.js
++++ b/dist/inference/eot/detector.js
+@@ -3,6 +3,7 @@ import { log } from "../../log.js";
+ import { DEFAULT_API_CONNECT_OPTIONS } from "../../types.js";
+ import { isDevMode, isHosted, resolveEnvVar } from "../../utils.js";
+ import { getDefaultInferenceUrl } from "../utils.js";
++import { _getLocalInferenceModule } from "../_warmup.js";
+ import {
+   BaseStreamingTurnDetector,
+   BaseStreamingTurnDetectorStream,
+@@ -75,6 +76,8 @@ class TurnDetector extends BaseStreamingTurnDetector {
+     this._warnThresholdOverride();
+     if (opts.executor !== void 0) {
+       this._executor = opts.executor;
++    } else if (_getLocalInferenceModule() === void 0) {
++      this._executor = void 0;
+     } else {
+       try {
+         this._executor = getJobContext().inferenceExecutor;
+diff --git a/dist/inference/eot/runner.cjs b/dist/inference/eot/runner.cjs
+index cfe4432e7ae652e06bf64a754dca1b276a8f4fd2..02c22b27a8fbf99c349bb8402098b15194f84d53 100644
+--- a/dist/inference/eot/runner.cjs
++++ b/dist/inference/eot/runner.cjs
+@@ -49,7 +49,7 @@ class EotRunner extends import_inference_runner.InferenceRunner {
+     const bytes = Buffer.from(data.pcm, "base64");
+     const pcm = new Int16Array(bytes.buffer, bytes.byteOffset, Math.floor(bytes.byteLength / 2));
+     const t0 = performance.now();
+-    let probability = 0;
++    let probability;
+     try {
+       probability = await mod.predict(pcm);
+     } catch (err) {
+@@ -57,6 +57,7 @@ class EotRunner extends import_inference_runner.InferenceRunner {
+         { err: err instanceof Error ? err.message : String(err) },
+         "local audio EOT prediction failed"
+       );
++      throw err;
+     }
+     return { probability, inferenceDurationMs: performance.now() - t0 };
+   }
+diff --git a/dist/inference/eot/runner.js b/dist/inference/eot/runner.js
+index 19040d59e476cfff9d62ead2ff4b4cecf3c76dc0..8a377bd9764c86817436cae11dbebc75fd39c67f 100644
+--- a/dist/inference/eot/runner.js
++++ b/dist/inference/eot/runner.js
+@@ -25,7 +25,7 @@ class EotRunner extends InferenceRunner {
+     const bytes = Buffer.from(data.pcm, "base64");
+     const pcm = new Int16Array(bytes.buffer, bytes.byteOffset, Math.floor(bytes.byteLength / 2));
+     const t0 = performance.now();
+-    let probability = 0;
++    let probability;
+     try {
+       probability = await mod.predict(pcm);
+     } catch (err) {
+@@ -33,6 +33,7 @@ class EotRunner extends InferenceRunner {
+         { err: err instanceof Error ? err.message : String(err) },
+         "local audio EOT prediction failed"
+       );
++      throw err;
+     }
+     return { probability, inferenceDurationMs: performance.now() - t0 };
+   }
+diff --git a/dist/inference/eot/transports.cjs b/dist/inference/eot/transports.cjs
+index 3c5c6d151aecb59d25a7627c70f2784d2573581b..ed533f11442ca173a98a2c3204cd00af8eb6d989 100644
+--- a/dist/inference/eot/transports.cjs
++++ b/dist/inference/eot/transports.cjs
+@@ -150,6 +150,7 @@ class LocalTransport {
+         { err: err instanceof Error ? err.message : String(err) },
+         "local audio EOT inference (executor) failed"
+       );
++      prob = 1;
+     }
+     const freshStream = (_b = this._streamRef) == null ? void 0 : _b.deref();
+     if (freshStream === void 0) return;
+diff --git a/dist/inference/eot/transports.js b/dist/inference/eot/transports.js
+index 5f3533af6c19e9dd6ba6bd972f4c5b9084c61db2..e83827a5d76cdcfc50a93a386ffc4fea7e63f96c 100644
+--- a/dist/inference/eot/transports.js
++++ b/dist/inference/eot/transports.js
+@@ -133,6 +133,7 @@ class LocalTransport {
+         { err: err instanceof Error ? err.message : String(err) },
+         "local audio EOT inference (executor) failed"
+       );
++      prob = 1;
+     }
+     const freshStream = (_b = this._streamRef) == null ? void 0 : _b.deref();
+     if (freshStream === void 0) return;
+diff --git a/dist/llm/fallback_adapter.cjs b/dist/llm/fallback_adapter.cjs
+index f52564453af3730c33a3784bae7f8e4d92b3f0df..9b90c6cde939399b459899efea6dfd8cf2104243 100644
+--- a/dist/llm/fallback_adapter.cjs
++++ b/dist/llm/fallback_adapter.cjs
+@@ -136,6 +136,7 @@ class FallbackLLMStream extends import_llm.LLMStream {
+   toolChoice;
+   extraKwargs;
+   _currentStream;
++  _attempt;
+   _log = (0, import_log.log)();
+   // the span this request was made under (llm_node): told which instance served
+   callerSpan = import_api.trace.getActiveSpan();
+@@ -193,6 +194,11 @@ class FallbackLLMStream extends import_llm.LLMStream {
+     (_b = this.llmRequestSpan) == null ? void 0 : _b.setAttributes(responseAttrs);
+     (_c = this.callerSpan) == null ? void 0 : _c.setAttributes(responseAttrs);
+   }
++  close() {
++    var _a;
++    (_a = this._attempt) == null ? void 0 : _a.close();
++    super.close();
++  }
+   /**
+    * Try to generate with a single LLM.
+    * Returns an async generator that yields chunks.
+@@ -213,6 +219,10 @@ class FallbackLLMStream extends import_llm.LLMStream {
+       toolChoice: this.toolChoice,
+       extraKwargs: this.extraKwargs
+     });
++    if (!checkRecovery) {
++      this._attempt = stream;
++      if (this.abortController.signal.aborted) stream.close();
++    }
+     let streamError;
+     const errorHandler = (ev) => {
+       streamError = ev.error;
+@@ -290,6 +300,7 @@ class FallbackLLMStream extends import_llm.LLMStream {
+       this._log.error("all LLMs are unavailable, retrying...");
+     }
+     for (let i = 0; i < this.adapter.llms.length; i++) {
++      if (this.abortController.signal.aborted) return;
+       const llm = this.adapter.llms[i];
+       const status = this.adapter._status[i];
+       this._log.debug(
+@@ -326,6 +337,7 @@ class FallbackLLMStream extends import_llm.LLMStream {
+           this.recordServed(llm, i);
+           return;
+         } catch (error) {
++          if (this.abortController.signal.aborted) return;
+           if (status.available) {
+             status.available = false;
+             this.adapter._emitAvailabilityChanged(llm, false);
+diff --git a/dist/llm/fallback_adapter.js b/dist/llm/fallback_adapter.js
+index 65e44cc23b167cc3c00b4f192bd41e9d7a82729e..1e74ccab20bdd7977a5fc440f07bc715ed6e531b 100644
+--- a/dist/llm/fallback_adapter.js
++++ b/dist/llm/fallback_adapter.js
+@@ -103,6 +103,7 @@ class FallbackLLMStream extends LLMStream {
+   toolChoice;
+   extraKwargs;
+   _currentStream;
++  _attempt;
+   _log = log();
+   // the span this request was made under (llm_node): told which instance served
+   callerSpan = trace.getActiveSpan();
+@@ -160,6 +161,11 @@ class FallbackLLMStream extends LLMStream {
+     (_b = this.llmRequestSpan) == null ? void 0 : _b.setAttributes(responseAttrs);
+     (_c = this.callerSpan) == null ? void 0 : _c.setAttributes(responseAttrs);
+   }
++  close() {
++    var _a;
++    (_a = this._attempt) == null ? void 0 : _a.close();
++    super.close();
++  }
+   /**
+    * Try to generate with a single LLM.
+    * Returns an async generator that yields chunks.
+@@ -180,6 +186,10 @@ class FallbackLLMStream extends LLMStream {
+       toolChoice: this.toolChoice,
+       extraKwargs: this.extraKwargs
+     });
++    if (!checkRecovery) {
++      this._attempt = stream;
++      if (this.abortController.signal.aborted) stream.close();
++    }
+     let streamError;
+     const errorHandler = (ev) => {
+       streamError = ev.error;
+@@ -257,6 +267,7 @@ class FallbackLLMStream extends LLMStream {
+       this._log.error("all LLMs are unavailable, retrying...");
+     }
+     for (let i = 0; i < this.adapter.llms.length; i++) {
++      if (this.abortController.signal.aborted) return;
+       const llm = this.adapter.llms[i];
+       const status = this.adapter._status[i];
+       this._log.debug(
+@@ -293,6 +304,7 @@ class FallbackLLMStream extends LLMStream {
+           this.recordServed(llm, i);
+           return;
+         } catch (error) {
++          if (this.abortController.signal.aborted) return;
+           if (status.available) {
+             status.available = false;
+             this.adapter._emitAvailabilityChanged(llm, false);

@@ -1,0 +1,106 @@
+diff --git a/dist/realtime/realtime_api.cjs b/dist/realtime/realtime_api.cjs
+index 5b6b1817708e8bc8726f4f66eaee8df1474d18ea..7d7b7b72fb148baabdecb08546888ed6090c0ac6 100644
+--- a/dist/realtime/realtime_api.cjs
++++ b/dist/realtime/realtime_api.cjs
+@@ -320,11 +320,11 @@ class RealtimeSession extends import_agents.llm.RealtimeSession {
+     return this.options.toolBehavior === types.Behavior.NON_BLOCKING;
+   }
+   shouldBlockRealtimeInputForPendingTools() {
+-    return this.pendingToolCallIds.size > 0 && !this.isNonBlockingToolBehavior();
++    return false;
+   }
+   getToolResultsForRealtime(ctx, vertexai) {
+     const toolResponses = [];
+-    const supportsSilentScheduling = !vertexai && this.options.toolBehavior === types.Behavior.NON_BLOCKING;
++    const supportsSilentScheduling = false;
+     for (const item of ctx.items) {
+       if (item.type === "function_call_output") {
+         const response = {
+@@ -429,7 +429,7 @@ class RealtimeSession extends import_agents.llm.RealtimeSession {
+       }
+     }
+     if (appendCtx.items.length > 0) {
+-      const supportsSilentScheduling = !this.options.vertexai && this.options.toolBehavior === types.Behavior.NON_BLOCKING;
++      const supportsSilentScheduling = false;
+       const silenced = appendCtx.items.filter(
+         (item) => item.type === "function_call_output" && !item.replyRequired
+       ).map((item) => item.name);
+@@ -1211,7 +1211,8 @@ class RealtimeSession extends import_agents.llm.RealtimeSession {
+     if (serverContent.interrupted && !this.pendingGenerationFut) {
+       this.handleInputSpeechStarted();
+     }
+-    if (serverContent.turnComplete && !this.earlyCompletionPending) {
++    const stillWorking = serverContent.turnComplete && this.isNonBlockingToolBehavior() && serverContent.interactionStatus === "IN_PROGRESS";
++    if (serverContent.turnComplete && !this.earlyCompletionPending && !stillWorking) {
+       if (this.generationPendingTurnComplete) {
+         this.markCurrentGenerationDone(false, this.generationPendingTurnComplete);
+         this.generationPendingTurnComplete = void 0;
+@@ -1406,10 +1407,15 @@ class RealtimeSession extends import_agents.llm.RealtimeSession {
+     if (this.earlyCompletionPending) {
+       return false;
+     }
++    if (this.isNonBlockingToolBehavior() && this.currentGeneration && response.serverContent && !response.serverContent.modelTurn && response.serverContent.outputTranscription == null && response.serverContent.inputTranscription == null) {
++      return false;
++    }
+     if (response.toolCall) {
+       return true;
+     }
+     const serverContent = response.serverContent;
++    const hasContent = !!serverContent && (!!serverContent.modelTurn || serverContent.outputTranscription != null || serverContent.inputTranscription != null);
++    if (!hasContent && this.pendingToolCallIds.size > 0) return false;
+     return !!serverContent && (serverContent.modelTurn || serverContent.outputTranscription != null || serverContent.inputTranscription != null || serverContent.generationComplete != null || serverContent.turnComplete != null);
+   }
+ }
+diff --git a/dist/realtime/realtime_api.js b/dist/realtime/realtime_api.js
+index e04ff3671324c6375890c41065f8b33cea8b5272..d58823bd30b191cfb654c3dd708589558e17cf7d 100644
+--- a/dist/realtime/realtime_api.js
++++ b/dist/realtime/realtime_api.js
+@@ -303,11 +303,11 @@ class RealtimeSession extends llm.RealtimeSession {
+     return this.options.toolBehavior === types.Behavior.NON_BLOCKING;
+   }
+   shouldBlockRealtimeInputForPendingTools() {
+-    return this.pendingToolCallIds.size > 0 && !this.isNonBlockingToolBehavior();
++    return false;
+   }
+   getToolResultsForRealtime(ctx, vertexai) {
+     const toolResponses = [];
+-    const supportsSilentScheduling = !vertexai && this.options.toolBehavior === types.Behavior.NON_BLOCKING;
++    const supportsSilentScheduling = false;
+     for (const item of ctx.items) {
+       if (item.type === "function_call_output") {
+         const response = {
+@@ -412,7 +412,7 @@ class RealtimeSession extends llm.RealtimeSession {
+       }
+     }
+     if (appendCtx.items.length > 0) {
+-      const supportsSilentScheduling = !this.options.vertexai && this.options.toolBehavior === types.Behavior.NON_BLOCKING;
++      const supportsSilentScheduling = false;
+       const silenced = appendCtx.items.filter(
+         (item) => item.type === "function_call_output" && !item.replyRequired
+       ).map((item) => item.name);
+@@ -1194,7 +1194,8 @@ class RealtimeSession extends llm.RealtimeSession {
+     if (serverContent.interrupted && !this.pendingGenerationFut) {
+       this.handleInputSpeechStarted();
+     }
+-    if (serverContent.turnComplete && !this.earlyCompletionPending) {
++    const stillWorking = serverContent.turnComplete && this.isNonBlockingToolBehavior() && serverContent.interactionStatus === "IN_PROGRESS";
++    if (serverContent.turnComplete && !this.earlyCompletionPending && !stillWorking) {
+       if (this.generationPendingTurnComplete) {
+         this.markCurrentGenerationDone(false, this.generationPendingTurnComplete);
+         this.generationPendingTurnComplete = void 0;
+@@ -1389,10 +1390,15 @@ class RealtimeSession extends llm.RealtimeSession {
+     if (this.earlyCompletionPending) {
+       return false;
+     }
++    if (this.isNonBlockingToolBehavior() && this.currentGeneration && response.serverContent && !response.serverContent.modelTurn && response.serverContent.outputTranscription == null && response.serverContent.inputTranscription == null) {
++      return false;
++    }
+     if (response.toolCall) {
+       return true;
+     }
+     const serverContent = response.serverContent;
++    const hasContent = !!serverContent && (!!serverContent.modelTurn || serverContent.outputTranscription != null || serverContent.inputTranscription != null);
++    if (!hasContent && this.pendingToolCallIds.size > 0) return false;
+     return !!serverContent && (serverContent.modelTurn || serverContent.outputTranscription != null || serverContent.inputTranscription != null || serverContent.generationComplete != null || serverContent.turnComplete != null);
+   }
+ }

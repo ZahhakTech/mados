@@ -1,0 +1,293 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794500000000,
+      "tag": "0001_email",
+      "breakpoints": false
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794600000000,
+      "tag": "0002_user_default_trash",
+      "breakpoints": false
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794600100000,
+      "tag": "0003_blind_copies",
+      "breakpoints": false
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795150000000,
+      "tag": "0004_secret_fields",
+      "breakpoints": false
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795153600000,
+      "tag": "0005_mailbox_sync",
+      "breakpoints": false
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795163600000,
+      "tag": "0006_move_rules",
+      "breakpoints": false
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795173600000,
+      "tag": "0007_own_provider",
+      "breakpoints": false
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795540000000,
+      "tag": "0008_purge_keeps",
+      "breakpoints": false
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795600000000,
+      "tag": "0009_mailbox_mail",
+      "breakpoints": false
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795700000000,
+      "tag": "0010_mailbox_mail_refused_and_moves",
+      "breakpoints": false
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795900200000,
+      "tag": "0011_sender_elsewhere",
+      "breakpoints": false
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795900300000,
+      "tag": "0012_no_sender_elsewhere",
+      "breakpoints": false
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795900400000,
+      "tag": "0013_connections_by_module",
+      "breakpoints": false
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796100100000,
+      "tag": "0014_connections_of_its_own",
+      "breakpoints": false
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796100200000,
+      "tag": "0015_charged",
+      "breakpoints": false
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796100300000,
+      "tag": "0016_connection_rights",
+      "breakpoints": false
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796100400000,
+      "tag": "0017_connections_backfill",
+      "breakpoints": false
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796100500000,
+      "tag": "0018_tracking",
+      "breakpoints": false
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796100600000,
+      "tag": "0019_retention",
+      "breakpoints": false
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796300000000,
+      "tag": "0020_retention_by_definer",
+      "breakpoints": false
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796300100000,
+      "tag": "0021_events_are_the_providers_word",
+      "breakpoints": false
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796300200000,
+      "tag": "0022_still_due",
+      "breakpoints": false
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796300300000,
+      "tag": "0023_warm_up_cap",
+      "breakpoints": false
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796300400000,
+      "tag": "0024_bulk_send_results",
+      "breakpoints": false
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796300500000,
+      "tag": "0025_unsubscribes_replayed",
+      "breakpoints": false
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796300600000,
+      "tag": "0026_campaign_totals_outlive_events",
+      "breakpoints": false
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796300700000,
+      "tag": "0027_connections_follow_the_tool",
+      "breakpoints": false
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1797700000200,
+      "tag": "0028_connections_by_the_tool",
+      "breakpoints": false
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1797923000000,
+      "tag": "0029_email_send_text",
+      "breakpoints": false
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797923001000,
+      "tag": "0030_domains_held_after_restore",
+      "breakpoints": false
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1797923002000,
+      "tag": "0031_platform_mail_suppressions",
+      "breakpoints": false
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797923003000,
+      "tag": "0032_platform_mail_undetermined",
+      "breakpoints": false
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797923004000,
+      "tag": "0033_validation_reasons",
+      "breakpoints": false
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797923005000,
+      "tag": "0034_template_drafts",
+      "breakpoints": false
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1798600000000,
+      "tag": "0035_emails_by_contact",
+      "breakpoints": false
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1798600000100,
+      "tag": "0036_copies_not_sent",
+      "breakpoints": false
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1798600000200,
+      "tag": "0037_smtp_sends",
+      "breakpoints": false
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1798600000300,
+      "tag": "0038_ses_sends",
+      "breakpoints": false
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1798600000400,
+      "tag": "0039_mailbox_first_connected",
+      "breakpoints": false
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1798600000500,
+      "tag": "0040_one_verified_owner",
+      "breakpoints": false
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1798600100500,
+      "tag": "0041_suppressions_pg_temp",
+      "breakpoints": false
+    }
+  ]
+}

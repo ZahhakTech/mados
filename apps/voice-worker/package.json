@@ -1,0 +1,39 @@
+{
+  "name": "@mados/voice-worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "start": "node src/main.ts start",
+    "typecheck": "tsc -p . --pretty false",
+    "lint": "eslint --max-warnings 0 --format ../../tools/agent/eslint-formatter.cjs .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@google/genai": "catalog:",
+    "@google-cloud/speech": "catalog:",
+    "@google-cloud/text-to-speech": "catalog:",
+    "@livekit/agents": "catalog:",
+    "@livekit/agents-plugin-deepgram": "catalog:",
+    "@livekit/agents-plugin-elevenlabs": "catalog:",
+    "@livekit/agents-plugin-fishaudio": "catalog:",
+    "@livekit/agents-plugin-google": "catalog:",
+    "@livekit/agents-plugin-phonic": "catalog:",
+    "@livekit/noise-cancellation-node": "catalog:",
+    "@livekit/rtc-node": "catalog:",
+    "@mados/shared": "workspace:*",
+    "google-auth-library": "catalog:",
+    "livekit-server-sdk": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

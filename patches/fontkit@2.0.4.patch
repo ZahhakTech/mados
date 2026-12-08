@@ -1,0 +1,121 @@
+diff --git a/dist/main.cjs b/dist/main.cjs
+index 851b2d2bbcae17e91f9f2468f61112ee2dc8fbd8..851130d626a7aafe54a779b1ed6f3411875660c4 100644
+--- a/dist/main.cjs
++++ b/dist/main.cjs
+@@ -12040,13 +12040,15 @@ class $7586bb9ea67c41d8$export$2e2bcd8739ae039 {
+ 
+ const $a8ac370803cb82cf$var$resolved = Promise.resolve();
+ class $a8ac370803cb82cf$export$2e2bcd8739ae039 {
+-    includeGlyph(glyph) {
++    includeGlyph(glyph, characters) {
+         if (typeof glyph === 'object') glyph = glyph.id;
+-        if (this.mapping[glyph] == null) {
++        const key = characters && glyph !== 0 ? glyph + ':' + characters.join(',') : glyph;
++        if (this.mapping[key] == null) {
+             this.glyphs.push(glyph);
+-            this.mapping[glyph] = this.glyphs.length - 1;
++            this.mapping[key] = this.glyphs.length - 1;
++            this.mapping[glyph] ??= this.mapping[key];
+         }
+-        return this.mapping[glyph];
++        return this.mapping[key];
+     }
+     constructor(font){
+         this.font = font;
+@@ -12706,6 +12708,13 @@ class $0a8ef2660a6ce4b6$export$2e2bcd8739ae039 {
+    * @param {number[]} characters
+    * @return {Glyph}
+    */ getGlyph(glyph, characters = []) {
++        const cached = this._glyphs[glyph];
++        if (cached && arguments.length > 1 && (characters.length !== cached.codePoints.length || characters.some((cp, i) => cp !== cached.codePoints[i]))) {
++          this._glyphVariants ??= new Map();
++          const key = glyph + ':' + characters.join(',');
++          if (!this._glyphVariants.has(key)) this._glyphVariants.set(key, new cached.constructor(glyph, characters, this));
++          return this._glyphVariants.get(key);
++        }
+         if (!this._glyphs[glyph]) {
+             if (this.directory.tables.sbix) this._glyphs[glyph] = new (0, $55855d6d316b015e$export$2e2bcd8739ae039)(glyph, characters, this);
+             else if (this.directory.tables.COLR && this.directory.tables.CPAL) this._glyphs[glyph] = new (0, $42d9dbd2de9ee2d8$export$2e2bcd8739ae039)(glyph, characters, this);
+diff --git a/dist/module.mjs b/dist/module.mjs
+index fde88fc3f23e6fff533da842186fee8402cbcde1..1f19f7f6a51a0e459addff683c195b6cf9ca0b05 100644
+--- a/dist/module.mjs
++++ b/dist/module.mjs
+@@ -12023,13 +12023,15 @@ class $0bb840cac04e911b$export$2e2bcd8739ae039 {
+ 
+ const $5cc7476da92df375$var$resolved = Promise.resolve();
+ class $5cc7476da92df375$export$2e2bcd8739ae039 {
+-    includeGlyph(glyph) {
++    includeGlyph(glyph, characters) {
+         if (typeof glyph === 'object') glyph = glyph.id;
+-        if (this.mapping[glyph] == null) {
++        const key = characters && glyph !== 0 ? glyph + ':' + characters.join(',') : glyph;
++        if (this.mapping[key] == null) {
+             this.glyphs.push(glyph);
+-            this.mapping[glyph] = this.glyphs.length - 1;
++            this.mapping[key] = this.glyphs.length - 1;
++            this.mapping[glyph] ??= this.mapping[key];
+         }
+-        return this.mapping[glyph];
++        return this.mapping[key];
+     }
+     constructor(font){
+         this.font = font;
+@@ -12689,6 +12691,13 @@ class $4c1709dee528ea76$export$2e2bcd8739ae039 {
+    * @param {number[]} characters
+    * @return {Glyph}
+    */ getGlyph(glyph, characters = []) {
++        const cached = this._glyphs[glyph];
++        if (cached && arguments.length > 1 && (characters.length !== cached.codePoints.length || characters.some((cp, i) => cp !== cached.codePoints[i]))) {
++          this._glyphVariants ??= new Map();
++          const key = glyph + ':' + characters.join(',');
++          if (!this._glyphVariants.has(key)) this._glyphVariants.set(key, new cached.constructor(glyph, characters, this));
++          return this._glyphVariants.get(key);
++        }
+         if (!this._glyphs[glyph]) {
+             if (this.directory.tables.sbix) this._glyphs[glyph] = new (0, $25d8f049c222084c$export$2e2bcd8739ae039)(glyph, characters, this);
+             else if (this.directory.tables.COLR && this.directory.tables.CPAL) this._glyphs[glyph] = new (0, $0d411f0165859681$export$2e2bcd8739ae039)(glyph, characters, this);
+diff --git a/src/TTFFont.js b/src/TTFFont.js
+index 6aa0937a3b4717d2a23453ebd6ced9494adf6d5e..73b27d576542c4f7edf4cd3fa8894008275e5dba 100644
+--- a/src/TTFFont.js
++++ b/src/TTFFont.js
+@@ -407,6 +407,13 @@ export default class TTFFont {
+    * @return {Glyph}
+    */
+   getGlyph(glyph, characters = []) {
++    const cached = this._glyphs[glyph];
++    if (cached && arguments.length > 1 && (characters.length !== cached.codePoints.length || characters.some((cp, i) => cp !== cached.codePoints[i]))) {
++      this._glyphVariants ??= new Map();
++      const key = glyph + ':' + characters.join(',');
++      if (!this._glyphVariants.has(key)) this._glyphVariants.set(key, new cached.constructor(glyph, characters, this));
++      return this._glyphVariants.get(key);
++    }
+     if (!this._glyphs[glyph]) {
+       if (this.directory.tables.sbix) {
+         this._glyphs[glyph] = new SBIXGlyph(glyph, characters, this);
+diff --git a/src/subset/Subset.js b/src/subset/Subset.js
+index 06692b5af2440d3dd4223fea362bd35a3fae6392..6452f24523b7af50100e1828e83127dceba25a7d 100644
+--- a/src/subset/Subset.js
++++ b/src/subset/Subset.js
+@@ -12,16 +12,18 @@ export default class Subset {
+     this.includeGlyph(0);
+   }
+ 
+-  includeGlyph(glyph) {
++  includeGlyph(glyph, characters) {
+     if (typeof glyph === 'object') {
+       glyph = glyph.id;
+     }
+ 
+-    if (this.mapping[glyph] == null) {
++    const key = characters && glyph !== 0 ? glyph + ':' + characters.join(',') : glyph;
++    if (this.mapping[key] == null) {
+       this.glyphs.push(glyph);
+-      this.mapping[glyph] = this.glyphs.length - 1;
++      this.mapping[key] = this.glyphs.length - 1;
++      this.mapping[glyph] ??= this.mapping[key];
+     }
+ 
+-    return this.mapping[glyph];
++    return this.mapping[key];
+   }
+ }

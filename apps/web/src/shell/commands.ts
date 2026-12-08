@@ -1,0 +1,78 @@
+// Copyright (c) 2026 Hachly Limited and contributors
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms: see LICENSE-EXCEPTION.md and NOTICE
+
+import type { CommandItem } from '@mados/ui';
+import { Briefcase, Building, CircleDot, FileText, ListChecks, Target, User, type LucideIcon } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { useOptionalApi } from '../api/api-context.tsx';
+
+export interface RecordHit {
+  kind: string;
+  id: string;
+  name: string;
+  snippet: string | null;
+}
+
+export const kindIcons: Record<string, LucideIcon> = {
+  contact: User,
+  company: Building,
+  opportunity: Target,
+  task: ListChecks,
+  project: Briefcase,
+  note: FileText,
+};
+
+export const iconOfKind = (kind: string): LucideIcon => kindIcons[kind] ?? CircleDot;
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE = /^\+?[\d\s().-]{7,}$/;
+
+export function useRecordSearch(query: string, delayMs = 150): { hits: RecordHit[]; searching: boolean } {
+  const api = useOptionalApi();
+  const [hits, setHits] = useState<RecordHit[]>([]);
+  const [searching, setSearching] = useState(false);
+  const latest = useRef(0);
+
+  useEffect(() => {
+    const q = query.trim();
+    const ask = ++latest.current;
+    if (!api || q.length === 0) {
+      setHits([]);
+      setSearching(false);
+      return;
+    }
+    setSearching(true);
+    const timer = window.setTimeout(() => {
+      const exact = EMAIL.test(q) ? { email: q } : PHONE.test(q) ? { phone: q.replace(/[\s().-]/g, '') } : null;
+      const searches: Promise<RecordHit[]>[] = [
+        api.call('search.query', { q }).then(
+          (out) => out.hits,
+          () => [],
+        ),
+      ];
+      if (exact) {
+        searches.push(
+          api.call('records.search', { kind: 'contact', equals: exact, limit: 5 }).then(
+            (out) => out.records.map((r) => ({ kind: r.kind, id: r.id, name: r.name, snippet: null })),
+            () => [],
+          ),
+        );
+      }
+      void Promise.all(searches).then((found) => {
+        if (ask !== latest.current) return;
+        const seen = new Set<string>();
+        const merged = [...(found[1] ?? []), ...(found[0] ?? [])].filter((hit) => (seen.has(hit.id) ? false : (seen.add(hit.id), true)));
+        setHits(merged.slice(0, 20));
+        setSearching(false);
+      });
+    }, delayMs);
+    return () => window.clearTimeout(timer);
+  }, [api, query, delayMs]);
+
+  return { hits, searching };
+}
+
+export interface ShellCommand extends CommandItem {
+  run: () => void;
+}

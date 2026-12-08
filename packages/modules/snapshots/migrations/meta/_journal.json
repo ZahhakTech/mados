@@ -1,0 +1,83 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794614400000,
+      "tag": "0001_snapshots",
+      "breakpoints": false
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794624400000,
+      "tag": "0002_move_rules",
+      "breakpoints": false
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794634400000,
+      "tag": "0003_plain_columns",
+      "breakpoints": false
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794634500000,
+      "tag": "0004_shared_by_token_checks_the_link",
+      "breakpoints": false
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794634600000,
+      "tag": "0005_purchases_import_on_payment",
+      "breakpoints": false
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794634700000,
+      "tag": "0006_purchases_on_the_providers_word",
+      "breakpoints": false
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794634800000,
+      "tag": "0007_share_link_revocations_journaled",
+      "breakpoints": false
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794634900000,
+      "tag": "0008_share_link_token_secret",
+      "breakpoints": false
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796408900000,
+      "tag": "0009_lines_name_their_table",
+      "breakpoints": false
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796409000000,
+      "tag": "0010_job_result_warnings",
+      "breakpoints": false
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797900000100,
+      "tag": "0011_failed_purchases",
+      "breakpoints": false
+    }
+  ]
+}

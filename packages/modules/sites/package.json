@@ -1,0 +1,85 @@
+{
+  "name": "@mados/sites",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "mados": {
+    "migrations": {
+      "table": "__sites_migrations",
+      "after": [
+        "@mados/db",
+        "@mados/outbox",
+        "@mados/roles",
+        "@mados/records",
+        "@mados/journal",
+        "@mados/contacts"
+      ]
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc -p . --pretty false && tsc -p editor --pretty false && tsc -p embed --pretty false",
+    "lint": "eslint --max-warnings 0 --format ../../../tools/agent/eslint-formatter.cjs .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@mados/approvals": "workspace:*",
+    "@mados/code-runtime": "workspace:*",
+    "@puckeditor/core": "catalog:",
+    "bowser": "catalog:",
+    "@mados/db": "workspace:*",
+    "@mados/edge": "workspace:*",
+    "@mados/engine": "workspace:*",
+    "@mados/identity": "workspace:*",
+    "@mados/outbox": "workspace:*",
+    "@mados/pages": "workspace:*",
+    "@mados/record-core": "workspace:*",
+    "@mados/rooms": "workspace:*",
+    "@mados/shared": "workspace:*",
+    "@mados/ui": "workspace:*",
+    "@mados/tools": "workspace:*",
+    "fontkit": "catalog:",
+    "htmlparser2": "catalog:",
+    "ipaddr.js": "catalog:",
+    "isbot": "catalog:",
+    "json5": "catalog:",
+    "pg": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "rolldown": "catalog:",
+    "rrule": "catalog:",
+    "zod": "catalog:",
+    "@base-ui/react": "catalog:",
+    "@gsap/react": "catalog:",
+    "@lottiefiles/dotlottie-react": "catalog:",
+    "@number-flow/react": "catalog:",
+    "@react-three/drei": "catalog:",
+    "@react-three/fiber": "catalog:",
+    "class-variance-authority": "catalog:",
+    "clsx": "catalog:",
+    "cobe": "catalog:",
+    "embla-carousel-react": "catalog:",
+    "gsap": "catalog:",
+    "lenis": "catalog:",
+    "lucide-react": "catalog:",
+    "motion": "catalog:",
+    "radix-ui": "catalog:",
+    "sonner": "catalog:",
+    "tailwind-merge": "catalog:",
+    "tailwindcss": "catalog:",
+    "three": "catalog:",
+    "tw-animate-css": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@types/pg": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

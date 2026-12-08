@@ -1,0 +1,356 @@
+// Copyright (c) 2026 Hachly Limited and contributors
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms: see LICENSE-EXCEPTION.md and NOTICE
+
+import { useWorkspaceAddress } from '../account/workspace-address.tsx';
+import { BrandMark, Button, Card, Checkbox, ChoiceCards, Input, Label, Notice, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Skeleton, Textarea } from '@mados/ui';
+import { useNavigate } from '@tanstack/react-router';
+import { CreditCard, Gift } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { ApiProvider, useApi, useSession, useToolQuery } from '../api/api-context.tsx';
+import { useApp } from '../app-context.tsx';
+import { pageTitle } from '../index.ts';
+import { ProblemNotice, problemOf, type Problem } from '../account/sign-in/frame.tsx';
+import { ToolCallError } from '../api/tools.ts';
+import { useIntent } from '../shared/act.tsx';
+import { parseMicros } from '../i18n/format.ts';
+import { useMoneyProblem } from '../shared/money-input.tsx';
+
+interface Created {
+  id: string;
+  name: string;
+  brand: { id: string; name: string; host: string };
+  owner: { email: string; invitationExpiresAt: string };
+}
+
+interface Invited {
+  id: string;
+  email: string;
+  expiresAt: string;
+  link: string | null;
+}
+
+export function OperatorPage() {
+  const { session, setSession } = useSession();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (session?.operator !== true) void navigate({ to: '/sign-in', replace: true });
+  }, [session, navigate]);
+  if (session?.operator !== true) return null;
+  return (
+    <ApiProvider session={session} subAccountId={null}>
+      <OperatorHome
+        name={session.userName}
+        onSignOut={() => {
+          setSession(null);
+          void navigate({ to: '/sign-in', replace: true });
+        }}
+      />
+    </ApiProvider>
+  );
+}
+
+function OperatorHome({ name, onSignOut }: { name: string; onSignOut: () => void }) {
+  const { t, brand } = useApp();
+  const title = t('operator.title');
+  useEffect(() => {
+    document.title = pageTitle(title, brand.name);
+  }, [title, brand.name]);
+  const list = useToolQuery('operators.list', {});
+  return (
+    <main className="flex min-h-dvh items-start justify-center bg-bg px-4 py-10 sm:px-6" data-testid="operator">
+      <div className="flex w-full max-w-160 flex-col gap-4">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <BrandMark name={brand.name} logoUrl={brand.logoUrl} darkLogoUrl={brand.darkLogoUrl} />
+            <span className="text-product-name text-text">{brand.name}</span>
+          </div>
+          <Button type="button" variant="ghost" onClick={onSignOut} data-testid="operator-sign-out">
+            {t('operator.signOut')}
+          </Button>
+        </div>
+        <div className="flex flex-col gap-1">
+          <h1 className="text-title-lg text-text">{title}</h1>
+          <p className="text-body text-text-secondary">{t('operator.signedInAs', { name })}</p>
+        </div>
+        <CreateAccount />
+        <GiveCredit />
+        <InviteOperator onInvited={() => void list.refresh()} />
+        <Card title={t('operator.team')} data-testid="operator-team">
+          <div className="flex flex-col gap-2 p-3">
+            {list.loading ? <Skeleton className="w-1/2" /> : null}
+            {list.error ? <Notice tone="danger" title={t('operator.failed')} description={list.error.message} /> : null}
+            <ul className="flex flex-col gap-1">
+              {(list.data?.operators ?? []).map((o) => (
+                <li key={o.id} className="text-body text-text">
+                  {o.email}
+                  {o.id === list.data?.me ? <span className="text-text-muted"> · {t('operator.you')}</span> : null}
+                </li>
+              ))}
+            </ul>
+            {(list.data?.invitations.length ?? 0) > 0 ? (
+              <>
+                <h3 className="text-small-medium text-text-secondary">{t('operator.waiting')}</h3>
+                <ul className="flex flex-col gap-1">
+                  {(list.data?.invitations ?? []).map((i) => (
+                    <li key={i.id} className="text-body text-text-secondary">
+                      {i.email}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
+          </div>
+        </Card>
+      </div>
+    </main>
+  );
+}
+
+const TRIAL_MONTHS = [1, 2, 3] as const;
+
+function CreateAccount() {
+  const { t } = useApp();
+  const api = useApi();
+  const [name, setName] = useState('');
+  const address = useWorkspaceAddress(api.tools, name);
+  const [ownerEmail, setOwnerEmail] = useState('');
+  const [single, setSingle] = useState(false);
+  const [access, setAccess] = useState<'free' | 'paid' | null>(null);
+  const [days, setDays] = useState('30');
+  const trialDays = /^\d{1,4}$/.test(days.trim()) && Number(days) <= 3650 ? Number(days) : null;
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const [made, setMade] = useState<Created | null>(null);
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    setProblem(null);
+    try {
+      const paid = access === 'paid' && trialDays !== null ? { trialDays } : {};
+      const { data } = await api.change('accounts.create', { name: name.trim(), ownerEmail: ownerEmail.trim(), kind: single ? 'single-business' : 'agency', ...paid, ...address.input });
+      setMade(data);
+      setName('');
+      address.reset();
+      setOwnerEmail('');
+      setAccess(null);
+      setDays('30');
+    } catch (error) {
+      setProblem(problemOf(error, t('operator.failed')));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Card title={t('operator.createTitle')} data-testid="operator-create">
+      <form className="flex flex-col gap-3 p-3" onSubmit={(e) => void submit(e)} noValidate>
+        <p className="text-body text-text-secondary">{t('operator.createHelp')}</p>
+        <div className="flex flex-col gap-1">
+          <Label htmlFor="operator-account-name">{t('operator.accountName')}</Label>
+          <Input id="operator-account-name" name="name" required value={name} onChange={(e) => setName(e.target.value)} aria-invalid={problem?.fields['name'] ? true : undefined} />
+        </div>
+        {address.field}
+        <div className="flex flex-col gap-1">
+          <Label htmlFor="operator-owner-email">{t('operator.ownerEmail')}</Label>
+          <Input id="operator-owner-email" name="ownerEmail" type="email" required value={ownerEmail} onChange={(e) => setOwnerEmail(e.target.value)} aria-invalid={problem?.fields['ownerEmail'] ? true : undefined} />
+        </div>
+        <div className="flex items-center gap-2">
+          <Checkbox id="operator-single" checked={single} onCheckedChange={(checked) => setSingle(checked === true)} />
+          <Label htmlFor="operator-single">{t('operator.singleBusiness')}</Label>
+        </div>
+        <div className="flex flex-col gap-2">
+          <span className="text-small-medium text-text-secondary" aria-hidden="true">{t('operator.access')}</span>
+          <ChoiceCards
+            label={t('operator.access')}
+            value={access}
+            onValueChange={(v) => setAccess(v === 'paid' ? 'paid' : 'free')}
+            itemTestId={(v) => `operator-access-${v}`}
+            options={[
+              { value: 'free', icon: Gift, title: t('operator.access.free'), description: t('operator.access.freeHint') },
+              { value: 'paid', icon: CreditCard, title: t('operator.access.paid'), description: t('operator.access.paidHint') },
+            ]}
+          />
+        </div>
+        {access === 'paid' ? (
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="operator-trial-days">{t('operator.trialDays')}</Label>
+            <div className="flex flex-wrap items-center gap-2">
+              {TRIAL_MONTHS.map((months) => (
+                <Button
+                  key={months}
+                  type="button"
+                  size="sm"
+                  aria-pressed={trialDays === months * 30}
+                  className="aria-pressed:border-accent aria-pressed:bg-accent-soft"
+                  onClick={() => setDays(String(months * 30))}
+                  data-testid={`operator-trial-${months}`}
+                >
+                  {t('operator.trialMonths', { count: months })}
+                </Button>
+              ))}
+              <Input id="operator-trial-days" className="w-20" inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} aria-invalid={trialDays === null ? true : undefined} data-testid="operator-trial-days" />
+              <span className="text-body text-text-secondary">{t('operator.days')}</span>
+            </div>
+            <p className="text-small text-text-muted">{t('operator.trialHelp')}</p>
+          </div>
+        ) : null}
+        <ProblemNotice problem={problem} seconds={0} title={t('operator.failed')} />
+        {made !== null ? (
+          <Notice
+            tone="success"
+            title={t('operator.created', { name: made.name })}
+            description={t('operator.createdDescription', { host: made.brand.host, email: made.owner.email })}
+            data-testid="operator-created"
+          />
+        ) : null}
+        <Button type="submit" variant="primary" disabled={busy || address.blocked || name.trim() === '' || ownerEmail.trim() === '' || access === null || (access === 'paid' && trialDays === null)} data-testid="operator-create-submit">
+          {busy ? t('operator.working') : t('operator.create')}
+        </Button>
+      </form>
+    </Card>
+  );
+}
+
+interface Granted {
+  accountId: string;
+  granted: { amountMicros: number; currency: string };
+  promotional: { unspent: { amountMicros: number; currency: string } };
+}
+
+function dollars(typed: string): number | null {
+  const micros = parseMicros(typed, 'USD');
+  return micros !== null && micros < 1_000_000_000_000 && micros % 10_000 === 0 ? micros : null;
+}
+
+function GiveCredit() {
+  const { t, format } = useApp();
+  const api = useApi();
+  const accounts = useToolQuery('accounts.list', {});
+  const [accountId, setAccountId] = useState('');
+  const [amount, setAmount] = useState('');
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const [granted, setGranted] = useState<{ name: string; data: Granted } | null>(null);
+  const intent = useIntent();
+  const micros = dollars(amount);
+  const moneyProblem = useMoneyProblem();
+  const open = (accounts.data?.accounts ?? []).filter((a) => a.closedAt === null);
+  const chosen = open.find((a) => a.id === accountId) ?? null;
+  const usd = (m: { amountMicros: number; currency: string }) => format.micros(m.amountMicros, m.currency);
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (chosen === null || micros === null) return;
+    setBusy(true);
+    setProblem(null);
+    try {
+      const input = { accountId: chosen.id, amount: { amountMicros: micros, currency: 'USD' }, reason: reason.trim() };
+      const { data } = await api.change('wallet.promotional.grant', input, { operationId: intent.operationFor(input) });
+      intent.after();
+      setGranted({ name: chosen.name, data });
+      setAmount('');
+      setReason('');
+    } catch (error) {
+      if (error instanceof ToolCallError) intent.after(error);
+      setProblem(problemOf(error, t('operator.failed')));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Card title={t('operator.creditTitle')} data-testid="operator-credit">
+      <form className="flex flex-col gap-3 p-3" onSubmit={(e) => void submit(e)} noValidate>
+        <p className="text-body text-text-secondary">{t('operator.creditHelp')}</p>
+        {accounts.error ? <Notice tone="danger" title={t('operator.failed')} description={accounts.error.message} /> : null}
+        <div className="flex flex-col gap-1">
+          <Label htmlFor="operator-credit-account">{t('operator.creditAccount')}</Label>
+          <Select value={accountId} onValueChange={setAccountId}>
+            <SelectTrigger id="operator-credit-account" data-testid="operator-credit-account">
+              <SelectValue placeholder={t('operator.creditChoose')} />
+            </SelectTrigger>
+            <SelectContent>
+              {open.map((a) => (
+                <SelectItem key={a.id} value={a.id}>
+                  {a.host ? `${a.name} · ${a.host}` : a.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="flex flex-col gap-1">
+          <Label htmlFor="operator-credit-amount">{t('operator.creditAmount')}</Label>
+          <Input id="operator-credit-amount" name="amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} aria-invalid={amount !== '' && micros === null ? true : undefined} />
+          {moneyProblem(amount) !== null ? (
+            <span role="alert" className="text-small text-danger">
+              {moneyProblem(amount)}
+            </span>
+          ) : null}
+        </div>
+        <div className="flex flex-col gap-1">
+          <Label htmlFor="operator-credit-reason">{t('operator.creditReason')}</Label>
+          <Textarea id="operator-credit-reason" name="reason" value={reason} onChange={(e) => setReason(e.target.value)} className="min-h-16" />
+        </div>
+        <ProblemNotice problem={problem} seconds={0} title={t('operator.failed')} />
+        {granted !== null ? (
+          <Notice
+            tone="success"
+            title={t('operator.credited', { amount: usd(granted.data.granted), name: granted.name })}
+            description={t('operator.creditedDescription', { unspent: usd(granted.data.promotional.unspent) })}
+            data-testid="operator-credited"
+          />
+        ) : null}
+        <Button type="submit" variant="primary" disabled={busy || chosen === null || micros === null || micros <= 0 || reason.trim() === ''} data-testid="operator-credit-submit">
+          {busy ? t('operator.working') : t('operator.credit')}
+        </Button>
+      </form>
+    </Card>
+  );
+}
+
+function InviteOperator({ onInvited }: { onInvited: () => void }) {
+  const { t } = useApp();
+  const api = useApi();
+  const [email, setEmail] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const [invited, setInvited] = useState<Invited | null>(null);
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    setProblem(null);
+    try {
+      const { data } = await api.change('operators.invite', { email: email.trim() });
+      setInvited(data);
+      setEmail('');
+      onInvited();
+    } catch (error) {
+      setProblem(problemOf(error, t('operator.failed')));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Card title={t('operator.inviteTitle')} data-testid="operator-invite">
+      <form className="flex flex-col gap-3 p-3" onSubmit={(e) => void submit(e)} noValidate>
+        <p className="text-body text-text-secondary">{t('operator.inviteHelp')}</p>
+        <div className="flex flex-col gap-1">
+          <Label htmlFor="operator-invite-email">{t('operator.inviteEmail')}</Label>
+          <Input id="operator-invite-email" name="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={problem?.fields['email'] ? true : undefined} />
+        </div>
+        <ProblemNotice problem={problem} seconds={0} title={t('operator.failed')} />
+        {invited?.link ? (
+          <div className="flex flex-col gap-1" data-testid="operator-invited">
+            <span className="text-small-medium text-text-secondary">{t('operator.inviteLink', { email: invited.email })}</span>
+            <code className="break-all rounded-md border border-border bg-surface-subtle px-2 py-1 text-body text-text" data-testid="operator-invite-link">
+              {invited.link}
+            </code>
+            <p className="text-small text-text-muted">{t('operator.inviteLinkHelp')}</p>
+          </div>
+        ) : null}
+        <Button type="submit" variant="primary" disabled={busy || email.trim() === ''} data-testid="operator-invite-submit">
+          {busy ? t('operator.working') : t('operator.invite')}
+        </Button>
+      </form>
+    </Card>
+  );
+}

@@ -1,0 +1,44 @@
+// Copyright (c) 2026 Hachly Limited and contributors
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms: see LICENSE-EXCEPTION.md and NOTICE
+
+import type { ReactNode } from 'react';
+import { useOptionalApi, useSession } from '../api/api-context.tsx';
+import { isSingleBusiness } from '../api/session.ts';
+import { mayShow, useMay } from '../shared/may.tsx';
+import { AccountScope } from '../shell/scope.tsx';
+import { areaCommands, atAccount, clientSettingsSections, settingsSections, settingsToolsAtAccount, settingsToolsHere } from './index.ts';
+import type { AreaCommand, SettingsSection } from './types.ts';
+
+export function useShownSections(): { shown: readonly SettingsSection[]; sections: readonly SettingsSection[]; probe: ReactNode } {
+  const api = useOptionalApi();
+  const single = isSingleBusiness(useSession().session);
+  const here = useMay(settingsToolsHere);
+  const account = useMay(settingsToolsAtAccount, { failedIsNone: true });
+  const sections = single ? settingsSections : clientSettingsSections;
+  const shown = sections.filter((s) => {
+    if (single ? s.agencyOnly : s.singleOnly) return false;
+    if (!single && s.group === 'agency') return false;
+    return !api || mayShow(atAccount(s) ? account.may : here.may, s.tool);
+  });
+  return {
+    shown,
+    sections,
+    probe: api ? (
+      <>
+        {here.probe}
+        <AccountScope>{account.probe}</AccountScope>
+      </>
+    ) : null,
+  };
+}
+
+const commandToolsAtAccount = [...new Set(areaCommands.flatMap((c) => (c.atAccount === undefined ? [] : [c.atAccount])))].sort();
+
+export function useShownCommands(commands: readonly AreaCommand[] = areaCommands): { shown: readonly AreaCommand[]; probe: ReactNode } {
+  const api = useOptionalApi();
+  const single = isSingleBusiness(useSession().session);
+  const account = useMay(commandToolsAtAccount, { failedIsNone: true });
+  const shown = commands.filter((c) => c.atAccount === undefined || (!single && (!api || mayShow(account.may, c.atAccount))));
+  return { shown, probe: api && commands.some((c) => c.atAccount !== undefined) ? <AccountScope>{account.probe}</AccountScope> : null };
+}

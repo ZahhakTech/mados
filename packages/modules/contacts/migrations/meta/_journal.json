@@ -1,0 +1,181 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794441600000,
+      "tag": "0001_contacts",
+      "breakpoints": false
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794528000000,
+      "tag": "0002_export_files",
+      "breakpoints": false
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794528100000,
+      "tag": "0003_handles",
+      "breakpoints": false
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794538100000,
+      "tag": "0004_move_rules",
+      "breakpoints": false
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794548100000,
+      "tag": "0005_folded_fields",
+      "breakpoints": false
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795600000000,
+      "tag": "0006_folded_by_id",
+      "breakpoints": false
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795600100000,
+      "tag": "0007_search_values",
+      "breakpoints": false
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795900400000,
+      "tag": "0008_optional_first_name",
+      "breakpoints": false
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795900500000,
+      "tag": "0009_export_selections",
+      "breakpoints": false
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795900600000,
+      "tag": "0010_asked_selections",
+      "breakpoints": false
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795900700000,
+      "tag": "0011_erasures_replayed",
+      "breakpoints": false
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795900800000,
+      "tag": "0012_last_activity",
+      "breakpoints": false
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795900900000,
+      "tag": "0013_private_mail_not_activity",
+      "breakpoints": false
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795901000000,
+      "tag": "0014_contact_attribution",
+      "breakpoints": false
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795990000000,
+      "tag": "0015_email_verification",
+      "breakpoints": false
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1795990000100,
+      "tag": "0016_erasure_kept",
+      "breakpoints": false
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1795990000200,
+      "tag": "0017_erasure_is_real",
+      "breakpoints": false
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1795990000300,
+      "tag": "0018_erasure_by_definer",
+      "breakpoints": false
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795990000400,
+      "tag": "0019_erased_reserved",
+      "breakpoints": false
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1795990000500,
+      "tag": "0020_erasure_proved",
+      "breakpoints": false
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1795990000600,
+      "tag": "0021_erased_reserved_trim",
+      "breakpoints": false
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1795990000700,
+      "tag": "0022_engagement_score",
+      "breakpoints": false
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1795990000800,
+      "tag": "0023_score_leaves_with_contact",
+      "breakpoints": false
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1795990000900,
+      "tag": "0024_visitor_field_values",
+      "breakpoints": false
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1795990001000,
+      "tag": "0025_import_warned",
+      "breakpoints": false
+    }
+  ]
+}

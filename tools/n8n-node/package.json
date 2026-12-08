@@ -1,0 +1,40 @@
+{
+  "name": "n8n-nodes-mados",
+  "version": "0.1.0",
+  "private": true,
+  "description": "n8n nodes for madOS: act on Contacts, Opportunities, messages, notes, Tasks and appointments, run any madOS action, and start workflows from madOS events.",
+  "license": "MIT",
+  "keywords": [
+    "n8n-community-node-package",
+    "mados",
+    "crm"
+  ],
+  "engines": {
+    "node": ">=20.15"
+  },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/MadosApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Mados/Mados.node.js",
+      "dist/nodes/Mados/MadosTrigger.node.js"
+    ]
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node -e \"require('node:fs').cpSync('nodes/Mados/mados.svg','dist/nodes/Mados/mados.svg')\"",
+    "typecheck": "tsc -p . --pretty false",
+    "lint": "eslint --max-warnings 0 --format ../agent/eslint-formatter.cjs ."
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:"
+  },
+  "homepage": "https://mados.ai",
+  "author": "Hachly Limited"
+}

@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796300000000,
+      "tag": "0001_calendar_providers",
+      "breakpoints": false
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796300000100,
+      "tag": "0002_sign_in_code_declared",
+      "breakpoints": false
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796300000200,
+      "tag": "0003_google_mailbox",
+      "breakpoints": false
+    }
+  ]
+}

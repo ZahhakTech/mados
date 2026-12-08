@@ -1,0 +1,167 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1793836800000,
+      "tag": "0001_outbox",
+      "breakpoints": false
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793923200000,
+      "tag": "0002_outbox_tenancy",
+      "breakpoints": false
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793923260000,
+      "tag": "0003_principal_kinds",
+      "breakpoints": false
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794009600000,
+      "tag": "0004_app_writes_events",
+      "breakpoints": false
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794096000000,
+      "tag": "0005_events_need_their_entry",
+      "breakpoints": false
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794441600000,
+      "tag": "0006_undo_in_scope",
+      "breakpoints": false
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794445200000,
+      "tag": "0007_entry_names_its_principal",
+      "breakpoints": false
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794700000000,
+      "tag": "0008_provider_principal",
+      "breakpoints": false
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795060000000,
+      "tag": "0009_account_entries_in_sub_accounts",
+      "breakpoints": false
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795150000000,
+      "tag": "0010_secret_fields",
+      "breakpoints": false
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795400000000,
+      "tag": "0011_tenant_read_once",
+      "breakpoints": false
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795410000000,
+      "tag": "0012_lines_where_objects_live",
+      "breakpoints": false
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795700000000,
+      "tag": "0013_business_events_by_type",
+      "breakpoints": false
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795710000000,
+      "tag": "0013_events_in_their_sub_account",
+      "breakpoints": false
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795710100000,
+      "tag": "0014_reserved_event_types",
+      "breakpoints": false
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1795710200000,
+      "tag": "0015_job_entries",
+      "breakpoints": false
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1795710300000,
+      "tag": "0016_activity_log_retention",
+      "breakpoints": false
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796408500000,
+      "tag": "0017_refusals_a_null_never_passes",
+      "breakpoints": false
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796408600000,
+      "tag": "0018_job_steps_in_the_entry_reason",
+      "breakpoints": false
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796408700000,
+      "tag": "0019_relation_secrets",
+      "breakpoints": false
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796408800000,
+      "tag": "0020_relation_secrets_camel",
+      "breakpoints": false
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796408900000,
+      "tag": "0021_lines_keep_the_rights_they_needed",
+      "breakpoints": false
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796409000000,
+      "tag": "0022_one_reservation_check",
+      "breakpoints": false
+    }
+  ]
+}

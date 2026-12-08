@@ -1,0 +1,202 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1793836800000,
+      "tag": "0000_roles",
+      "breakpoints": false
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793923200000,
+      "tag": "0001_keep_an_owner",
+      "breakpoints": false
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794800000000,
+      "tag": "0002_roles_move_with_their_sub_account",
+      "breakpoints": false
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794810000000,
+      "tag": "0003_move_rules",
+      "breakpoints": false
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795540000000,
+      "tag": "0004_purge_keeps",
+      "breakpoints": false
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795614000000,
+      "tag": "0005_caller_may",
+      "breakpoints": false
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795615000000,
+      "tag": "0006_built_in_user_lacks_clients",
+      "breakpoints": false
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795616200000,
+      "tag": "0007_client_plan_caller",
+      "breakpoints": false
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795616300000,
+      "tag": "0008_staff_writes_by_definer",
+      "breakpoints": false
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795616400000,
+      "tag": "0009_never_wider_shows_too",
+      "breakpoints": false
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795616500000,
+      "tag": "0010_workflows_act_with_their_publishers_role",
+      "breakpoints": false
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795616600000,
+      "tag": "0011_agent_published_workflows_act_with_no_role_here",
+      "breakpoints": false
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795616700000,
+      "tag": "0012_workflows_held_to_their_grant",
+      "breakpoints": false
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796200000000,
+      "tag": "0013_the_platform_acts_as_its_sub_account",
+      "breakpoints": false
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796300000000,
+      "tag": "0014_agents_held_to_their_grant",
+      "breakpoints": false
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796300100000,
+      "tag": "0015_caller_may_tool",
+      "breakpoints": false
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796300200000,
+      "tag": "0016_included_calls_in_the_database",
+      "breakpoints": false
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796300300000,
+      "tag": "0017_records_an_input_touches",
+      "breakpoints": false
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796500300000,
+      "tag": "0018_creating_an_account",
+      "breakpoints": false
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796500400000,
+      "tag": "0019_workflow_role_granted_is_false",
+      "breakpoints": false
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796500500000,
+      "tag": "0020_linked_custom_records",
+      "breakpoints": false
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796500600000,
+      "tag": "0021_the_tool_a_call_runs",
+      "breakpoints": false
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797700000000,
+      "tag": "0022_the_tool_a_call_runs_holds_here",
+      "breakpoints": false
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797800000000,
+      "tag": "0023_removal_ends_sessions",
+      "breakpoints": false
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797900000000,
+      "tag": "0024_built_in_user_lacks_billing",
+      "breakpoints": false
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798000000000,
+      "tag": "0025_never_change_a_wider_role",
+      "breakpoints": false
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798100000000,
+      "tag": "0026_account_removal_reaches_every_sub_account",
+      "breakpoints": false
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1798100100000,
+      "tag": "0027_removal_clears_the_move_mark",
+      "breakpoints": false
+    }
+  ]
+}

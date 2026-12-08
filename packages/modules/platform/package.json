@@ -1,0 +1,58 @@
+{
+  "name": "@mados/platform-module",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "mados": {
+    "migrations": {
+      "table": "__platform_module_migrations",
+      "after": [
+        "@mados/db",
+        "@mados/outbox",
+        "@mados/roles",
+        "@mados/approvals",
+        "@mados/records",
+        "@mados/engine",
+        "@mados/journal"
+      ]
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc -p . --pretty false",
+    "lint": "eslint --max-warnings 0 --format ../../../tools/agent/eslint-formatter.cjs .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@mados/copying": "workspace:*",
+    "@mados/db": "workspace:*",
+    "@mados/engine": "workspace:*",
+    "@mados/identity": "workspace:*",
+    "@mados/journal": "workspace:*",
+    "@mados/live": "workspace:*",
+    "@mados/outbox": "workspace:*",
+    "@mados/record-core": "workspace:*",
+    "@mados/relay": "workspace:*",
+    "@mados/roles": "workspace:*",
+    "@mados/search": "workspace:*",
+    "@mados/shared": "workspace:*",
+    "@mados/tools": "workspace:*",
+    "drizzle-orm": "catalog:",
+    "hono": "catalog:",
+    "html-to-text": "catalog:",
+    "jose": "catalog:",
+    "pg": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/html-to-text": "catalog:",
+    "@types/node": "catalog:",
+    "@types/pg": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

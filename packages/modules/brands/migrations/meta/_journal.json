@@ -1,0 +1,97 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794441600000,
+      "tag": "0001_brands",
+      "breakpoints": false
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794528000000,
+      "tag": "0002_proven_domains",
+      "breakpoints": false
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794538000000,
+      "tag": "0003_plain_columns",
+      "breakpoints": false
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794538100000,
+      "tag": "0004_brands_at_account_scope",
+      "breakpoints": false
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796500200000,
+      "tag": "0005_domains_journaled_and_named_by_the_one_rule",
+      "breakpoints": false
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796500300000,
+      "tag": "0006_a_removed_domain_retires_its_host",
+      "breakpoints": false
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796500400000,
+      "tag": "0007_brand_edge_hosts",
+      "breakpoints": false
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796500500000,
+      "tag": "0008_domain_token_no_bearer",
+      "breakpoints": false
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797830000000,
+      "tag": "0009_domains_held_after_restore",
+      "breakpoints": false
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797987300000,
+      "tag": "0010_terms_and_privacy_links",
+      "breakpoints": false
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798100000000,
+      "tag": "0011_system_emails",
+      "breakpoints": false
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798100100000,
+      "tag": "0012_served_plan_features",
+      "breakpoints": false
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798100200000,
+      "tag": "0013_retire_deleted_brand_hosts",
+      "breakpoints": false
+    }
+  ]
+}

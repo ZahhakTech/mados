@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Hachly Limited and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
+services:
+  voice-worker:
+    environment:
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/google_credentials
+    secrets:
+      - google_credentials
+
+secrets:
+  google_credentials:
+    file: ${MADOS_GOOGLE_CREDENTIALS_FILE:?set the path to your Google credentials file}

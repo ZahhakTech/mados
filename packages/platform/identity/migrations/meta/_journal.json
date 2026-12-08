@@ -1,0 +1,125 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1793836800000,
+      "tag": "0001_identity",
+      "breakpoints": false
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795540000000,
+      "tag": "0002_purge_keeps",
+      "breakpoints": false
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795600000000,
+      "tag": "0003_app_clients",
+      "breakpoints": false
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795700000000,
+      "tag": "0004_portal_clients",
+      "breakpoints": false
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796600000000,
+      "tag": "0005_app_client_pass_through",
+      "breakpoints": false
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796600100000,
+      "tag": "0006_connect_tickets",
+      "breakpoints": false
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796600200000,
+      "tag": "0007_connect_ticket_take_not_app",
+      "breakpoints": false
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796686600000,
+      "tag": "0008_portal_host_of_a_sub_account",
+      "breakpoints": false
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796686700000,
+      "tag": "0009_one_host_lookup",
+      "breakpoints": false
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796686800000,
+      "tag": "0010_refresh_chains",
+      "breakpoints": false
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797800000000,
+      "tag": "0011_handover_tickets",
+      "breakpoints": false
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797810000000,
+      "tag": "0012_handover_on_the_migration_role",
+      "breakpoints": false
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797820000000,
+      "tag": "0013_mcp_clients",
+      "breakpoints": false
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797830000000,
+      "tag": "0014_mcp_sign_ins",
+      "breakpoints": false
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797840000000,
+      "tag": "0015_mcp_sign_in_code_declared",
+      "breakpoints": false
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797850000000,
+      "tag": "0016_refresh_chain_previous_handle",
+      "breakpoints": false
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797860000000,
+      "tag": "0017_refresh_chain_answer",
+      "breakpoints": false
+    }
+  ]
+}

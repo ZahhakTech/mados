@@ -1,0 +1,42 @@
+{
+  "name": "mados",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "packageManager": "pnpm@12.14.0+sha512.c18ba6d87993d3d164cb5e8948f32b2c06ee854487e06cd8d86781342fb3e5bb4634367034711e86802baa9c37bea906ce1929ad08d70884c97d801df13389a6",
+  "engines": {
+    "node": ">=24.12.0 <25"
+  },
+  "scripts": {
+    "check": "node tools/agent/check.mjs",
+    "check:one": "node tools/agent/check-one.mjs",
+    "check:impacted": "node tools/agent/check.mjs --impacted",
+    "features:lint": "node tools/feature-lists/validate.cjs",
+    "design:contrast": "node design/check-contrast.mjs",
+    "tla": "node specs/tla/run.mjs",
+    "db:up": "docker compose up --detach --wait --no-recreate postgres meilisearch",
+    "db:down": "docker compose stop postgres meilisearch",
+    "db:worktree": "node tools/agent/worktree-db.mjs",
+    "db:migrate": "node packages/platform/db/src/cli/migrate.ts",
+    "restore:tenant": "node packages/platform/journal/src/tenant-cli.ts",
+    "e2e:up": "node tests/src/cli/up.ts",
+    "e2e:cli": "node tests/src/cli/cli.ts",
+    "web:reads": "node tests/src/cli/web-reads.ts",
+    "email:renders": "node tests/src/cli/email-renders.ts",
+    "verify": "node tools/agent/verify/run.mjs",
+    "verify:up": "node tools/agent/verify/up.mjs",
+    "verify:down": "node tools/agent/verify/down.mjs",
+    "demo": "node tools/agent/demo.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "catalog:",
+    "@secretlint/secretlint-rule-preset-recommend": "catalog:",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "secretlint": "catalog:",
+    "turbo": "catalog:",
+    "typescript": "catalog:",
+    "typescript-eslint": "catalog:",
+    "vitest": "catalog:"
+  }
+}

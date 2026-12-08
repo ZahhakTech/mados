@@ -1,0 +1,19 @@
+# Copyright (c) 2026 Hachly Limited and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+
+services:
+  app:
+    environment:
+      MADOS_JOURNAL_DIRECTORY: /journal/recovery
+      MADOS_JOURNAL_THIRD_DIRECTORY: /journal/third
+    volumes:
+      - type: bind
+        source: ${MADOS_JOURNAL_RECOVERY_PATH:?set the host recovery journal directory}
+        target: /journal/recovery
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${MADOS_JOURNAL_THIRD_PATH:?set the second host journal directory}
+        target: /journal/third
+        bind:
+          create_host_path: false

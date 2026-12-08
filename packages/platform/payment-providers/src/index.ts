@@ -1,0 +1,634 @@
+// Copyright (c) 2026 Hachly Limited and contributors
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms: see LICENSE-EXCEPTION.md and NOTICE
+
+import { createHash, randomUUID } from 'node:crypto';
+import { CARD_FIELDS_CHECKED, CARD_FIELDS_ERROR, CARD_FIELDS_TOKEN, CARD_FIELDS_TOKENIZE, own } from '@mados/shared';
+import { share } from '@mados/shared/money';
+
+export { requirementPhrases, requirementWords } from './requirements.ts';
+
+export type PaymentMethodKind = 'card' | 'apple-pay' | 'google-pay' | 'bank-debit' | 'bank-transfer' | 'pay-later';
+
+export class ProviderRefusal extends Error {
+  readonly code: string;
+  constructor(code: string, message: string) {
+    super(message);
+    this.name = 'ProviderRefusal';
+    this.code = code;
+  }
+}
+
+export type ProviderOutcome<T> = { outcome: 'done'; value: T } | { outcome: 'declined'; refusal: ProviderRefusal } | { outcome: 'unknown'; error: unknown };
+
+export const IDEMPOTENCY_WINDOW_MS = 23 * 3_600_000;
+
+export const PROVIDER_BUSY = 'rate_limited';
+
+export type MoneyGate = () => Promise<void>;
+
+let moneyGate: MoneyGate | null = null;
+
+export function holdMoneyCallsBy(gate: MoneyGate | null): void {
+  moneyGate = gate;
+}
+
+export async function askProvider<T>(ask: () => Promise<T>): Promise<ProviderOutcome<T>> {
+  if (moneyGate !== null) await moneyGate();
+  let unknown: unknown;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      return { outcome: 'done', value: await ask() };
+    } catch (error) {
+      if (error instanceof ProviderRefusal) return { outcome: 'declined', refusal: error };
+      unknown ??= error;
+    }
+  }
+  return { outcome: 'unknown', error: unknown };
+}
+
+export interface ChargeRequest {
+  providerAccountId: string;
+  amountMicros: number;
+  currency: string;
+  method: PaymentMethodKind;
+  card?: string;
+  savedToken?: string;
+  customer: string;
+  description: string;
+  subAccountId: string | null;
+  idempotencyKey: string;
+  keepCard?: { setupId: string };
+  walletTopUp?: true;
+}
+
+export interface SavedCardDetails {
+  token: string;
+  brand: string;
+  last4: string;
+  expMonth: number;
+  expYear: number;
+}
+
+export interface PayerCheck {
+  url: string;
+}
+
+export type ChargeAnswer = { id: string; status: 'succeeded' | 'processing' } | { id: string; status: 'action_required'; check: PayerCheck };
+
+export interface FoundRefund {
+  id: string;
+  status: 'succeeded' | 'pending' | 'failed';
+}
+
+export type FoundCharge = { id: string; status: 'succeeded' | 'processing' } | { id: string; status: 'failed'; reason: string } | { id: string; status: 'action_required'; check: PayerCheck };
+
+export type SaveCardAnswer = ({ status: 'saved' } & SavedCardDetails) | { status: 'action_required'; check: PayerCheck };
+
+export async function opensIn(provider: Pick<PaymentProvider, 'countries'>, country: string): Promise<boolean | null> {
+  if (!provider.countries) return true;
+  const list = await provider.countries().catch(() => null);
+  return list === null ? null : list.includes(country.toUpperCase());
+}
+
+export interface TaxAddress {
+  country: string;
+  region: string | null;
+  postalCode: string | null;
+}
+
+export interface PaymentProvider {
+  readonly id: string;
+  readonly title: string;
+  readonly methods: readonly PaymentMethodKind[];
+  readonly tapToPay: boolean;
+  offered?(): boolean;
+  connect(o: { accountId: string; subAccountId: string | null; label: string | null; country: string | null }): Promise<{ providerAccountId: string; onboardingUrl: string }>;
+  readonly needsCountry?: boolean;
+  countries?(): Promise<readonly string[] | null>;
+  onboardingLink?(o: { providerAccountId: string }): Promise<{ onboardingUrl: string }>;
+  charge(request: ChargeRequest): Promise<ChargeAnswer>;
+  refund(o: { providerAccountId: string; paymentId: string; amountMicros: number; idempotencyKey: string }): Promise<{ id: string; status?: 'succeeded' | 'pending' }>;
+  saveCard(o: { providerAccountId: string; card: string }): Promise<SaveCardAnswer>;
+  startCardSetup(o: { providerAccountId: string; customer: string; idempotencyKey: string }): Promise<{ setupId: string }>;
+  cardFields(o: { providerAccountId: string; setupId: string }): { url: string };
+  wallets?(): { script: string; key: string } | null;
+  confirmCardSetup(o: { providerAccountId: string; setupId: string; card: string }): Promise<{ check: PayerCheck | null }>;
+  signingSecret(providerAccountId: string | null): string;
+  currencies(providerAccountId: string): Promise<readonly string[]>;
+  profile?(providerAccountId: string): Promise<{ name: string | null; country: string | null }>;
+  tax?(o: { amountMicros: number; currency: string; address: TaxAddress | null; providerAccountId?: string | null }): Promise<{ amountMicros: number; rateBps: number }>;
+  recordTax?(o: { amountMicros: number; currency: string; address: TaxAddress; reference: string; paymentId: string | null }): Promise<void>;
+  reverseTax?(o: { paymentId: string; refundId: string; amountMicros: number; currency: string }): Promise<void>;
+  checkTaxId?(o: { country: string; taxId: string }): Promise<string | null>;
+  payout?(o: PayoutRequest): Promise<{ id: string; status: 'paid' | 'pending' }>;
+  findCharge?(o: { providerAccountId: string; idempotencyKey: string; paymentId?: string }): Promise<FoundCharge | null>;
+  cancelCharge?(o: { providerAccountId: string; paymentId: string }): Promise<FoundCharge>;
+  detachCard?(o: { providerAccountId: string; card: string }): Promise<void>;
+  findRefund?(o: { providerAccountId: string; paymentId: string; idempotencyKey: string }): Promise<FoundRefund | null>;
+  subscriptions?: SubscriptionCheckouts;
+  listProducts?(o: { providerAccountId: string; cursor?: string; limit?: number }): Promise<{ products: ProviderProduct[]; cursor: string | null }>;
+  chargeKeepsCard?: boolean;
+}
+
+export interface ProviderPrice {
+  id: string;
+  amountMicros: number;
+  currency: string;
+  recurring: { interval: 'day' | 'week' | 'month' | 'year'; every: number } | null;
+}
+
+export interface ProviderProduct {
+  id: string;
+  name: string;
+  description: string | null;
+  prices: ProviderPrice[];
+}
+
+export interface SubscriptionReference {
+  kind: 'checkout' | 'subscription';
+  id: string;
+}
+
+export interface SubscriptionCheckoutRequest {
+  providerAccountId: string;
+  reference: SubscriptionReference;
+  name: string;
+  price: { amountMicros: number; currency: string };
+  quantity: number;
+  interval: 'month' | 'year';
+  trialDays: number;
+  setupFee: { amountMicros: number; currency: string } | null;
+  firstChargeAt: string | null;
+  discount: { percentOff: number | null; amountOffMicros: number | null; months: number | null } | null;
+  email: string | null;
+  returnUrl: string;
+  idempotencyKey: string;
+}
+
+export type SubscriptionChangeFrom = 'now' | 'next-charge' | 'renewal';
+
+export interface SubscriptionChangeRequest {
+  providerAccountId: string;
+  reference: SubscriptionReference;
+  providerSubscriptionId: string | null;
+  name: string;
+  price: { amountMicros: number; currency: string };
+  quantity: number;
+  interval: 'month' | 'year';
+  from: SubscriptionChangeFrom;
+  idempotencyKey: string;
+}
+
+export interface SubscriptionCheckouts {
+  pageExpired?(o: { providerAccountId: string; reference: SubscriptionReference; pageId: string }): Promise<boolean>;
+  start(o: SubscriptionCheckoutRequest): Promise<{ id: string; url: string }>;
+  end(o: { providerAccountId: string; reference: SubscriptionReference; atPeriodEnd: boolean; providerSubscriptionId?: string | null }): Promise<void>;
+  change?(o: SubscriptionChangeRequest): Promise<{ changed: boolean }>;
+  resume?(o: { providerAccountId: string; reference: SubscriptionReference; providerSubscriptionId?: string | null }): Promise<{ resumed: boolean }>;
+}
+
+export interface FakeSubscription {
+  provider: string;
+  providerAccountId: string;
+  reference: SubscriptionReference;
+  page?: { id: string; status: 'open' | 'complete' | 'expired' };
+  name: string;
+  price: { amountMicros: number; currency: string };
+  quantity: number;
+  interval: 'month' | 'year';
+  trialDays: number;
+  setupFee: { amountMicros: number; currency: string } | null;
+  firstChargeAt: string | null;
+  discount: SubscriptionCheckoutRequest['discount'];
+  changed: SubscriptionChangeFrom | null;
+  ended: 'now' | 'period-end' | null;
+}
+
+export interface PayoutRequest {
+  providerAccountId: string;
+  recipient: { name: string; email: string };
+  amountMicros: number;
+  currency: string;
+  description: string;
+  idempotencyKey: string;
+}
+
+export interface ProviderEvent {
+  id: string;
+  type: string;
+  data: Record<string, unknown>;
+}
+
+export function parseEvent(rawBody: string): ProviderEvent | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawBody);
+  } catch {
+    return null;
+  }
+  if (parsed === null || typeof parsed !== 'object') return null;
+  const { id, type, data } = parsed as Record<string, unknown>;
+  if (typeof id !== 'string' || id === '' || typeof type !== 'string' || type === '' || data === null || typeof data !== 'object' || Array.isArray(data)) return null;
+  return { id, type, data: data as Record<string, unknown> };
+}
+
+export interface FakePaymentsLike {
+  charge(charge: { amountMicros: number; currency: string; customer: string; description: string; subAccountId?: string; idempotencyKey: string }): Promise<{ id: string }>;
+  refund(chargeId: string, amountMicros: number, idempotencyKey?: string): Promise<{ id: string }>;
+  taken?(idempotencyKey: string): { id: string; status: 'succeeded' | 'processing' | 'failed'; reason?: string } | undefined;
+  takenById?(chargeId: string): { idempotencyKey: string; status: 'succeeded' | 'processing' | 'failed'; reason?: string } | undefined;
+  refundTaken?(idempotencyKey: string): { id: string } | undefined;
+  payout?(payout: { amountMicros: number; currency: string; destination: string; description: string; idempotencyKey?: string }): Promise<{ id: string; status: 'paid' | 'pending' }>;
+  readonly taxRecords?: Map<string, { amountMicros: number; currency: string; paymentId: string | null; reversals: { refundId: string; amountMicros: number }[] }>;
+  readonly subscriptions?: Map<string, FakeSubscription>;
+  readonly catalogue?: ProviderProduct[];
+  readonly detachedCards?: { provider: string; providerAccountId: string; card: string }[];
+}
+
+export const FAKE_CATALOGUE: readonly ProviderProduct[] = [
+  { id: 'prod_fake_kit', name: 'Starter kit', description: 'Everything to get going.', prices: [{ id: 'price_fake_kit', amountMicros: 49_000_000, currency: 'USD', recurring: null }] },
+  { id: 'prod_fake_care', name: 'Care plan', description: null, prices: [{ id: 'price_fake_care_month', amountMicros: 19_000_000, currency: 'USD', recurring: { interval: 'month', every: 1 } }] },
+];
+
+export const FAKE_SECRET = 'whsec_fake_provider_for_tests_only';
+
+export const FAKE_CURRENCIES: readonly string[] = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'NZD', 'JPY', 'CHF', 'SEK', 'NOK', 'DKK', 'PLN', 'CZK', 'MXN', 'BRL', 'SGD', 'HKD', 'INR', 'ZAR', 'AED'];
+
+export const TAX_RATE_SAMPLE_MICROS = 10_000 * 1_000_000;
+
+export async function taxRateAt(provider: Pick<PaymentProvider, 'tax'>, o: { currency: string; address: TaxAddress | null; providerAccountId?: string | null }): Promise<number> {
+  if (!provider.tax) return 0;
+  return (await provider.tax({ amountMicros: TAX_RATE_SAMPLE_MICROS, currency: o.currency, address: o.address, ...(o.providerAccountId === undefined ? {} : { providerAccountId: o.providerAccountId }) })).rateBps;
+}
+
+export const FAKE_TAX_BPS = 800;
+
+interface FakeCard {
+  refuse?: { code: string; message: string };
+  check?: true;
+  brand: string;
+  last4: string;
+  expMonth?: number;
+  expYear: number;
+}
+
+export const FAKE_CARD_CHECK = 'tok_fake_3ds';
+
+const FAKE_CARDS: Record<string, FakeCard> = {
+  tok_fake_visa: { brand: 'visa', last4: '4242', expYear: 2030 },
+  [FAKE_CARD_CHECK]: { check: true, brand: 'visa', last4: '3184', expYear: 2030 },
+  tok_fake_declined: { refuse: { code: 'card_declined', message: 'Your card was declined.' }, brand: 'visa', last4: '0002', expYear: 2030 },
+  tok_fake_3ds_fails: { refuse: { code: 'authentication_failed', message: "Your bank's extra check failed, so the card was not charged." }, brand: 'visa', last4: '3155', expYear: 2030 },
+  tok_fake_expired: { refuse: { code: 'expired_card', message: 'Your card has expired.' }, brand: 'visa', last4: '0069', expYear: 2020 },
+  tok_fake_tap: { brand: 'visa', last4: '4000', expYear: 2030 },
+  tok_fake_tap_declined: { refuse: { code: 'card_declined', message: 'The tapped card was declined.' }, brand: 'visa', last4: '0119', expYear: 2030 },
+};
+
+const FAKE_PM = /^fake_pm_([a-z]+)_(\d{4})(?:_(\d{2})_(\d{4}))?$/;
+
+function fakeCard(token: string): FakeCard | undefined {
+  const bare = token.replace(/^saved_/, '');
+  const known = own(FAKE_CARDS, bare);
+  if (known) return known;
+  const match = FAKE_PM.exec(bare);
+  if (!match?.[1] || !match[2]) return undefined;
+  const expMonth = match[3] === undefined ? 12 : Number(match[3]);
+  const expYear = match[4] === undefined ? 2030 : Number(match[4]);
+  return { brand: match[1], last4: match[2], expMonth, expYear };
+}
+
+const FAKE_FIELDS_HTML = String.raw`<!doctype html><html><head><meta charset="utf-8"><style>
+body{font:14px system-ui,sans-serif;margin:0;padding:4px}label{display:block;margin:6px 0 2px}input{width:100%;box-sizing:border-box;padding:6px;font:inherit}
+.row{display:flex;gap:8px}.row>div{flex:1}</style></head><body>
+<label for="n">Card number</label><input id="n" inputmode="numeric" autocomplete="cc-number">
+<div class="row"><div><label for="e">Expiry date</label><input id="e" placeholder="MM / YY" autocomplete="cc-exp"></div>
+<div><label for="c">Security code</label><input id="c" inputmode="numeric" autocomplete="cc-csc"></div></div>
+<script>
+const brands = { 3: 'amex', 4: 'visa', 5: 'mastercard', 6: 'discover' };
+const tests = { '4000000000000002': 'tok_fake_declined', '4000002500003155': 'tok_fake_3ds' };
+addEventListener('message', (event) => {
+  if (event.source !== parent || !event.data || event.data.type !== '${CARD_FIELDS_TOKENIZE}') return;
+  const number = document.getElementById('n').value.replace(/\D/g, '');
+  const expiry = /^\s*(\d{1,2})\s*\/\s*(\d{2}|\d{4})\s*$/.exec(document.getElementById('e').value);
+  const code = document.getElementById('c').value.replace(/\D/g, '');
+  const month = expiry ? Number(expiry[1]) : 0;
+  const year = expiry ? (expiry[2].length === 2 ? 2000 + Number(expiry[2]) : Number(expiry[2])) : 0;
+  let answer;
+  if (number.length < 12 || number.length > 19) answer = { type: '${CARD_FIELDS_ERROR}', message: 'Your card number is incomplete.' };
+  else if (month < 1 || month > 12) answer = { type: '${CARD_FIELDS_ERROR}', message: "Your card's expiry date is incomplete." };
+  else if (code.length < 3) answer = { type: '${CARD_FIELDS_ERROR}', message: "Your card's security code is incomplete." };
+  else answer = { type: '${CARD_FIELDS_TOKEN}', token: tests[number] || 'fake_pm_' + (brands[number[0]] || 'card') + '_' + number.slice(-4) + '_' + String(month).padStart(2, '0') + '_' + year };
+  parent.postMessage(answer, '*');
+});
+</script></body></html>`;
+
+const FAKE_CHECK_HTML = String.raw`<!doctype html><html><head><meta charset="utf-8"><title>Bank check</title></head><body style="font:14px system-ui,sans-serif;margin:0;padding:8px">
+<p id="said">The fake bank's check passed.</p>
+<script>if (parent !== window) parent.postMessage({ type: '${CARD_FIELDS_CHECKED}', ok: true }, '*');</script></body></html>`;
+
+const fakeCheck = (): PayerCheck => ({ url: `data:text/html;base64,${Buffer.from(FAKE_CHECK_HTML).toString('base64')}` });
+
+export interface FakeCardSaved extends SavedCardDetails {
+  providerAccountId: string;
+  setupId: string;
+}
+
+const EU_VAT = new Set(['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK']);
+
+function fakeTaxIdProblem(country: string, taxId: string): string | null {
+  const id = taxId.trim().toUpperCase();
+  const ok =
+    country === 'US' ? /^\d{2}-?\d{7}$/.test(id)
+    : country === 'GB' ? /^GB(\d{9}|\d{12})$/.test(id)
+    : EU_VAT.has(country) ? new RegExp(`^${country === 'GR' ? 'EL' : country}[0-9A-Z]{2,12}$`).test(id)
+    : /^[0-9A-Z][0-9A-Z.\- ]{3,19}$/.test(id);
+  return ok ? null : `"${taxId}" is not a valid tax id in ${country}.`;
+}
+
+function refusalOf(error: unknown): Error {
+  if (error instanceof ProviderRefusal) return error;
+  const e = error as { code?: unknown; message?: unknown } | null;
+  if (e === null || typeof e !== 'object' || typeof e.code !== 'string') return error instanceof Error ? error : new Error('The payment provider gave no answer.');
+  return new ProviderRefusal(e.code, typeof e.message === 'string' ? e.message : 'The payment provider refused.');
+}
+
+export interface FakePayoutAsked {
+  providerAccountId: string;
+  idempotencyKey: string;
+}
+
+export interface FakeCharged {
+  providerAccountId: string;
+  paymentId: string;
+  amountMicros: number;
+  currency: string;
+  idempotencyKey: string;
+}
+
+export function fakeProvider(
+  payments: FakePaymentsLike,
+  options: {
+    id?: string;
+    title?: string;
+    secret?: string;
+    taxBps?: number;
+    countries?: readonly string[];
+    onCharged?: (charged: FakeCharged) => void;
+    onCardSaved?: (saved: FakeCardSaved) => void;
+    onPayout?: (asked: FakePayoutAsked) => void;
+  } = {},
+): PaymentProvider {
+  const id = options.id ?? 'fake';
+  const secret = options.secret ?? FAKE_SECRET;
+  const taxBps = options.taxBps ?? FAKE_TAX_BPS;
+  const checking = new Set<string>();
+  const saveCard = (o: { card: string }): Promise<SaveCardAnswer> => {
+    const known = o.card.startsWith('saved_') ? undefined : fakeCard(o.card);
+    if (!known) return Promise.reject(new ProviderRefusal('invalid_card', 'The card was not recognised.'));
+    if (known.refuse) return Promise.reject(new ProviderRefusal(known.refuse.code, known.refuse.message));
+    if (known.check && !checking.delete(o.card)) {
+      checking.add(o.card);
+      return Promise.resolve({ status: 'action_required', check: fakeCheck() });
+    }
+    return Promise.resolve({ status: 'saved', token: `saved_${o.card}`, brand: known.brand, last4: known.last4, expMonth: known.expMonth ?? 12, expYear: known.expYear });
+  };
+  interface Held {
+    request: ChargeRequest;
+    state: 'waiting' | 'cancelled' | { chargeId: string };
+  }
+  const keptWith = (r: ChargeRequest): void => {
+    const known = r.card === undefined ? undefined : fakeCard(r.card);
+    if (r.keepCard === undefined || r.card === undefined || known === undefined) return;
+    options.onCardSaved?.({ token: `saved_${r.card}`, brand: known.brand, last4: known.last4, expMonth: known.expMonth ?? 12, expYear: known.expYear, providerAccountId: r.providerAccountId, setupId: r.keepCard.setupId });
+  };
+  const held = new Map<string, Held>();
+  const profiles = new Map<string, { name: string | null; country: string | null }>();
+  const heldId = (key: string) => `pi_${id.replace(/\W/g, '')}_check_${createHash('sha256').update(key).digest('hex').slice(0, 24)}`;
+  async function charge(r: ChargeRequest): Promise<{ id: string }> {
+    try {
+      return await payments.charge({ amountMicros: r.amountMicros, currency: r.currency, customer: r.customer, description: r.description, ...(r.subAccountId === null ? {} : { subAccountId: r.subAccountId }), idempotencyKey: `${id}:${r.idempotencyKey}` });
+    } catch (error) {
+      throw refusalOf(error);
+    }
+  }
+  const pass = async (paymentId: string, h: Held): Promise<FoundCharge> => {
+    if (h.state === 'cancelled') return { id: paymentId, status: 'failed', reason: 'The payment was cancelled before the bank check was passed.' };
+    if (h.state === 'waiting') {
+      h.state = { chargeId: (await charge(h.request)).id };
+      keptWith(h.request);
+    }
+    return { id: paymentId, status: 'succeeded' };
+  };
+  const chargeIdOf = (paymentId: string): string => {
+    const h = held.get(paymentId);
+    return h && typeof h.state === 'object' ? h.state.chargeId : paymentId;
+  };
+  const payOut = payments.payout?.bind(payments);
+  const payout = payOut
+    ? async (o: PayoutRequest): Promise<{ id: string; status: 'paid' | 'pending' }> => {
+        try {
+          const made = await payOut({ amountMicros: o.amountMicros, currency: o.currency, destination: o.recipient.email, description: o.description, idempotencyKey: `${id}:${o.idempotencyKey}` });
+          options.onPayout?.({ providerAccountId: o.providerAccountId, idempotencyKey: o.idempotencyKey });
+          return made;
+        } catch (error) {
+          const refused = refusalOf(error);
+          if (!(refused instanceof ProviderRefusal)) options.onPayout?.({ providerAccountId: o.providerAccountId, idempotencyKey: o.idempotencyKey });
+          throw refused;
+        }
+      }
+    : undefined;
+  return {
+    ...(payout ? { payout } : {}),
+    id,
+    title: options.title ?? 'Fake provider',
+    methods: ['card', 'apple-pay', 'google-pay', 'bank-debit'],
+    tapToPay: id === 'fake',
+    chargeKeepsCard: true,
+    ...(options.countries === undefined ? {} : { countries: () => Promise.resolve(options.countries ?? null) }),
+    connect(o) {
+      if (o.country !== null && options.countries !== undefined && !options.countries.includes(o.country.toUpperCase())) {
+        return Promise.reject(new ProviderRefusal('country_unsupported', `${options.title ?? 'Fake provider'} does not open accounts for businesses in ${o.country}.`));
+      }
+      const providerAccountId = `acct_${id}_${randomUUID().replace(/-/g, '').slice(0, 16)}`;
+      profiles.set(providerAccountId, { name: o.label, country: o.country });
+      return Promise.resolve({ providerAccountId, onboardingUrl: `https://connect.${id}.example/onboarding/${providerAccountId}` });
+    },
+    onboardingLink: (o) => Promise.resolve({ onboardingUrl: `https://connect.${id}.example/onboarding/${o.providerAccountId}` }),
+    async charge(request) {
+      const token = request.card ?? request.savedToken;
+      let known: FakeCard | undefined;
+      if (request.method === 'card' || request.method === 'apple-pay' || request.method === 'google-pay') {
+        if (!token) throw new ProviderRefusal('missing_card', 'No card was given.');
+        known = fakeCard(token);
+        if (!known) throw new ProviderRefusal('invalid_card', 'The card was not recognised.');
+        if (known.refuse) throw new ProviderRefusal(known.refuse.code, known.refuse.message);
+      }
+      if (known?.check) {
+        const pid = heldId(`${request.providerAccountId}:${request.idempotencyKey}`);
+        const h = held.get(pid);
+        if (h === undefined) {
+          held.set(pid, { request, state: 'waiting' });
+          return { id: pid, status: 'action_required', check: fakeCheck() };
+        }
+        const now = await pass(pid, h);
+        if (now.status === 'failed') throw new ProviderRefusal('canceled', now.reason);
+        return { id: pid, status: 'succeeded' };
+      }
+      try {
+        const charged = await payments.charge({
+          amountMicros: request.amountMicros,
+          currency: request.currency,
+          customer: request.customer,
+          description: request.description,
+          ...(request.subAccountId === null ? {} : { subAccountId: request.subAccountId }),
+          idempotencyKey: `${id}:${request.idempotencyKey}`,
+        });
+        if (request.method !== 'bank-debit') options.onCharged?.({ providerAccountId: request.providerAccountId, paymentId: charged.id, amountMicros: request.amountMicros, currency: request.currency, idempotencyKey: request.idempotencyKey });
+        keptWith(request);
+        return { id: charged.id, status: request.method === 'bank-debit' ? ('processing' as const) : ('succeeded' as const) };
+      } catch (error) {
+        throw refusalOf(error);
+      }
+    },
+    async refund(o) {
+      try {
+        return await payments.refund(chargeIdOf(o.paymentId), o.amountMicros, `${id}:${o.idempotencyKey}`);
+      } catch (error) {
+        throw refusalOf(error);
+      }
+    },
+    saveCard,
+    startCardSetup() {
+      return Promise.resolve({ setupId: `seti_${id}_${randomUUID().replace(/-/g, '')}` });
+    },
+    cardFields() {
+      return { url: `data:text/html;base64,${Buffer.from(FAKE_FIELDS_HTML).toString('base64')}` };
+    },
+    async confirmCardSetup(o) {
+      if (!o.setupId.startsWith(`seti_${id}_`)) throw new ProviderRefusal('setup_unknown', 'The provider does not know this card setup.');
+      const known = fakeCard(o.card);
+      const saved = await saveCard({ card: o.card });
+      const card = saved.status === 'saved' ? saved : await saveCard({ card: o.card });
+      if (card.status !== 'saved') throw new Error('the fake saved no card after its check');
+      options.onCardSaved?.({ token: card.token, brand: card.brand, last4: card.last4, expMonth: card.expMonth, expYear: card.expYear, providerAccountId: o.providerAccountId, setupId: o.setupId });
+      return { check: known?.check ? fakeCheck() : null };
+    },
+    signingSecret: () => secret,
+    currencies: () => Promise.resolve(FAKE_CURRENCIES),
+    profile: (providerAccountId) => Promise.resolve(profiles.get(providerAccountId) ?? { name: null, country: null }),
+    tax(o) {
+      if (o.address === null) return Promise.resolve({ amountMicros: 0, rateBps: 0 });
+      return Promise.resolve({ amountMicros: o.amountMicros <= 0 ? 0 : share(o.amountMicros, taxBps, 10_000, o.currency), rateBps: taxBps });
+    },
+    checkTaxId(o) {
+      return Promise.resolve(fakeTaxIdProblem(o.country, o.taxId));
+    },
+    ...(payments.taxRecords
+      ? {
+          recordTax(o: { amountMicros: number; currency: string; reference: string; paymentId: string | null }) {
+            if (!payments.taxRecords?.has(o.reference)) payments.taxRecords?.set(o.reference, { amountMicros: o.amountMicros, currency: o.currency, paymentId: o.paymentId, reversals: [] });
+            return Promise.resolve();
+          },
+          reverseTax(o: { paymentId: string; refundId: string; amountMicros: number }) {
+            for (const record of payments.taxRecords?.values() ?? []) {
+              if (record.paymentId === o.paymentId && !record.reversals.some((r) => r.refundId === o.refundId)) record.reversals.push({ refundId: o.refundId, amountMicros: o.amountMicros });
+            }
+            return Promise.resolve();
+          },
+        }
+      : {}),
+    async findCharge(o) {
+      if (o.paymentId !== undefined) {
+        const h = held.get(o.paymentId);
+        if (h !== undefined && h.request.providerAccountId === o.providerAccountId && h.request.idempotencyKey === o.idempotencyKey) return pass(o.paymentId, h);
+        const byId = h === undefined ? payments.takenById?.(o.paymentId) : undefined;
+        if (byId !== undefined) {
+          if (byId.idempotencyKey !== `${id}:${o.idempotencyKey}`) return null;
+          return byId.status === 'failed' ? { id: o.paymentId, status: 'failed', reason: byId.reason ?? 'The payment failed.' } : { id: o.paymentId, status: byId.status };
+        }
+      }
+      const pid = heldId(`${o.providerAccountId}:${o.idempotencyKey}`);
+      const h = held.get(pid);
+      if (h !== undefined) return h.state === 'waiting' ? { id: pid, status: 'action_required', check: fakeCheck() } : h.state === 'cancelled' ? { id: pid, status: 'failed', reason: 'The payment was cancelled.' } : { id: pid, status: 'succeeded' };
+      const taken = payments.taken?.(`${id}:${o.idempotencyKey}`);
+      if (taken === undefined) return null;
+      return taken.status === 'failed' ? { id: taken.id, status: 'failed', reason: taken.reason ?? 'The payment failed.' } : { id: taken.id, status: taken.status };
+    },
+    findRefund(o) {
+      const made = payments.refundTaken?.(`${id}:${o.idempotencyKey}`);
+      return Promise.resolve(made === undefined ? null : { id: made.id, status: 'succeeded' as const });
+    },
+    subscriptions: {
+      pageExpired(o) {
+        const held = payments.subscriptions?.get(`${id}:${o.providerAccountId}:${o.reference.kind}:${o.reference.id}`);
+        return Promise.resolve(held?.page?.id === o.pageId && held.page.status === 'expired');
+      },
+      start(o) {
+        if (o.quantity < 1 || !Number.isSafeInteger(o.quantity)) return Promise.reject(new ProviderRefusal('invalid_request', 'A subscription charges at least one of its price.'));
+        const page = createHash('sha256').update(`${o.providerAccountId}:${o.idempotencyKey}`).digest('hex').slice(0, 24);
+        const key = `${id}:${o.providerAccountId}:${o.reference.kind}:${o.reference.id}`;
+        const pageId = `cs_${id.replace(/\W/g, '')}_${page}`;
+        const running = payments.subscriptions?.get(key);
+        if (payments.subscriptions && (running === undefined || running.ended !== null)) {
+          payments.subscriptions.set(key, {
+            provider: id,
+            providerAccountId: o.providerAccountId,
+            reference: o.reference,
+            page: { id: pageId, status: 'open' },
+            name: o.name,
+            price: o.price,
+            quantity: o.quantity,
+            interval: o.interval,
+            trialDays: o.trialDays,
+            setupFee: o.setupFee,
+            firstChargeAt: o.firstChargeAt,
+            discount: o.discount,
+            changed: null,
+            ended: null,
+          });
+        }
+        return Promise.resolve({ id: pageId, url: `https://pay.${id}.example/subscribe/${page}` });
+      },
+      end(o) {
+        const running = payments.subscriptions?.get(`${id}:${o.providerAccountId}:${o.reference.kind}:${o.reference.id}`);
+        if (running && running.ended !== 'now') running.ended = o.atPeriodEnd ? 'period-end' : 'now';
+        return Promise.resolve();
+      },
+      change(o) {
+        if (o.quantity < 1 || !Number.isSafeInteger(o.quantity)) return Promise.reject(new ProviderRefusal('invalid_request', 'A subscription charges at least one of its price.'));
+        const running = payments.subscriptions?.get(`${id}:${o.providerAccountId}:${o.reference.kind}:${o.reference.id}`);
+        if (running === undefined || running.ended === 'now') return Promise.resolve({ changed: false });
+        if (running.price.amountMicros !== o.price.amountMicros || running.price.currency !== o.price.currency || running.quantity !== o.quantity || running.interval !== o.interval || running.name !== o.name) {
+          Object.assign(running, { name: o.name, price: o.price, quantity: o.quantity, interval: o.interval, changed: o.from });
+        }
+        return Promise.resolve({ changed: true });
+      },
+      resume(o) {
+        const running = payments.subscriptions?.get(`${id}:${o.providerAccountId}:${o.reference.kind}:${o.reference.id}`);
+        if (running === undefined || running.ended === 'now') return Promise.resolve({ resumed: false });
+        running.ended = null;
+        return Promise.resolve({ resumed: true });
+      },
+    },
+    listProducts(o) {
+      const all = payments.catalogue ?? FAKE_CATALOGUE;
+      const from = o.cursor === undefined ? 0 : all.findIndex((p) => p.id === o.cursor) + 1;
+      if (o.cursor !== undefined && from === 0) return Promise.reject(new ProviderRefusal('invalid_request', 'The provider does not know this place in its products.'));
+      const page = all.slice(from, from + Math.max(1, o.limit ?? 20));
+      const last = page.at(-1);
+      return Promise.resolve({ products: page.map((p) => ({ ...p, prices: p.prices.map((price) => ({ ...price })) })), cursor: last !== undefined && from + page.length < all.length ? last.id : null });
+    },
+    detachCard(o) {
+      if (!fakeCard(o.card)) return Promise.reject(new ProviderRefusal('invalid_card', 'The card was not recognised.'));
+      payments.detachedCards?.push({ provider: id, providerAccountId: o.providerAccountId, card: o.card });
+      return Promise.resolve();
+    },
+    cancelCharge(o) {
+      const h = held.get(o.paymentId);
+      if (h === undefined || h.request.providerAccountId !== o.providerAccountId) return Promise.reject(new ProviderRefusal('invalid_request', 'The payment provider does not know this payment.'));
+      if (h.state === 'waiting') h.state = 'cancelled';
+      return Promise.resolve(typeof h.state === 'object' ? { id: o.paymentId, status: 'succeeded' } : { id: o.paymentId, status: 'failed', reason: 'The payment was cancelled before the bank check was passed.' });
+    },
+  };
+}

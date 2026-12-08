@@ -1,0 +1,361 @@
+# Copyright (c) 2026 Hachly Limited and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+name: mados
+
+x-provider-env: &provider-env
+  MADOS_RELAY_URL:
+  MADOS_RELAY_KEY:
+  MADOS_RELAY_CONNECT_URL:
+  MADOS_PRICE_LIST:
+  VERTEX_PROJECT:
+  VERTEX_REGIONS:
+  MADOS_SMTP_HOST:
+  MADOS_SMTP_PORT:
+  MADOS_SMTP_TLS:
+  MADOS_SMTP_USER:
+  MADOS_SMTP_PASSWORD:
+  MADOS_SMTP_FROM:
+  MADOS_SES_REGION:
+  MADOS_SES_ACCESS_KEY_ID:
+  MADOS_SES_SECRET_ACCESS_KEY:
+  MADOS_SES_SESSION_TOKEN:
+  MADOS_SES_DKIM_PRIVATE_KEY:
+  MADOS_SES_PREFIX:
+  MADOS_SES_RECEIVING:
+  MADOS_SES_RULE_SET:
+  MADOS_SES_TRANSACTIONAL_POOL:
+  MADOS_SES_MARKETING_POOL:
+  MADOS_EMAIL_ZONE:
+  MADOS_EMAIL_INBOUND_HOST:
+  MADOS_EMAIL_VERIFICATION:
+  TWILIO_ACCOUNT_SID:
+  TWILIO_AUTH_TOKEN:
+  TWILIO_API_KEY_SID:
+  TWILIO_API_KEY_SECRET:
+  TWILIO_ISV_PROFILE_SID:
+  TWILIO_SIP_USERNAME:
+  TWILIO_SIP_PASSWORD:
+  TWILIO_HOLD_MUSIC_URL:
+  TWILIO_NOTICES_EMAIL:
+  TWILIO_A2P_CAMPAIGN_UPDATES:
+  TWILIO_LIGHT_ACCOUNT_SID:
+  TWILIO_LIGHT_AUTH_TOKEN:
+  TWILIO_LIGHT_API_KEY_SID:
+  TWILIO_LIGHT_API_KEY_SECRET:
+  TWILIO_LIGHT_ISV_PROFILE_SID:
+  MADOS_STRIPE_SECRET_KEY:
+  MADOS_STRIPE_PUBLISHABLE_KEY:
+  MADOS_STRIPE_WEBHOOK_SECRET:
+  MADOS_STRIPE_CONNECT_WEBHOOK_SECRET:
+  MADOS_STRIPE_TAX:
+  MADOS_STRIPE_API_VERSION:
+  MADOS_META_APP_ID:
+  MADOS_META_APP_SECRET:
+  MADOS_META_APP_SECRET_PREVIOUS:
+  MADOS_META_WEBHOOK_VERIFY_TOKEN:
+  MADOS_META_SYSTEM_USER_TOKEN:
+  MADOS_META_GRAPH_VERSION:
+  MADOS_META_LOGIN_CONFIG_ID:
+  MADOS_WHATSAPP_CONFIG_ID:
+  LIVEKIT_URL:
+  LIVEKIT_API_KEY:
+  LIVEKIT_API_SECRET:
+  LIVEKIT_PROJECT:
+  LIVEKIT_SIP_DOMAIN:
+  LIVEKIT_OUTBOUND_TRUNK:
+  VOICE_WORKER_URL:
+  VOICE_EVENT_SECRET:
+  VOICE_HANDOVER:
+  MADOS_CLOUDFLARE_API_TOKEN:
+  MADOS_CLOUDFLARE_ZONE_ID:
+  MADOS_EDGE_TARGET:
+  MADOS_EDGE_ORIGIN:
+  MADOS_REDIRECT_ADDRESS:
+  MADOS_GOOGLE_CALENDAR_CLIENT_ID:
+  MADOS_GOOGLE_CALENDAR_CLIENT_SECRET:
+  MADOS_MICROSOFT_CALENDAR_CLIENT_ID:
+  MADOS_MICROSOFT_CALENDAR_CLIENT_SECRET:
+  MADOS_MICROSOFT_CALENDAR_TENANT:
+  MADOS_ZOOM_CLIENT_ID:
+  MADOS_ZOOM_CLIENT_SECRET:
+  MADOS_ZOOM_WEBHOOK_SECRET:
+  MADOS_ICLOUD_CALENDAR:
+  MADOS_SIGNIN_GOOGLE_CLIENT_ID:
+  MADOS_SIGNIN_GOOGLE_CLIENT_SECRET:
+  MADOS_SIGNIN_MICROSOFT_CLIENT_ID:
+  MADOS_SIGNIN_MICROSOFT_CLIENT_SECRET:
+  MADOS_GMAIL_CLIENT_ID:
+  MADOS_GMAIL_CLIENT_SECRET:
+  MADOS_GMAIL_PUBSUB_TOPIC:
+  MADOS_GMAIL_PUSH_SERVICE_ACCOUNT:
+  MADOS_GOOGLE_APP_NAME:
+  MADOS_OUTLOOK_CLIENT_ID:
+  MADOS_OUTLOOK_CLIENT_SECRET:
+  MADOS_OUTLOOK_TENANT:
+  MADOS_GITHUB_APP_SLUG:
+  MADOS_GITHUB_CLIENT_ID:
+  MADOS_GITHUB_CLIENT_SECRET:
+  MADOS_GITHUB_PRIVATE_KEY:
+  MADOS_GITHUB_WEBHOOK_SECRET:
+  MADOS_SLACK_CLIENT_ID:
+  MADOS_SLACK_CLIENT_SECRET:
+  MADOS_SLACK_SIGNING_SECRET:
+  MADOS_SOCIAL_NETWORKS:
+  MADOS_FACEBOOK_APP_ID:
+  MADOS_FACEBOOK_APP_SECRET:
+  MADOS_FACEBOOK_COMMENTS:
+  MADOS_INSTAGRAM_CLIENT_ID:
+  MADOS_INSTAGRAM_CLIENT_SECRET:
+  MADOS_INSTAGRAM_COMMENTS:
+  MADOS_THREADS_APP_ID:
+  MADOS_THREADS_APP_SECRET:
+  MADOS_LINKEDIN_CLIENT_ID:
+  MADOS_LINKEDIN_CLIENT_SECRET:
+  MADOS_LINKEDIN_PAGES_CLIENT_ID:
+  MADOS_LINKEDIN_PAGES_CLIENT_SECRET:
+  MADOS_TIKTOK_CLIENT_KEY:
+  MADOS_TIKTOK_CLIENT_SECRET:
+  MADOS_GOOGLE_BUSINESS_CLIENT_ID:
+  MADOS_GOOGLE_BUSINESS_CLIENT_SECRET:
+  MADOS_YOUTUBE_CLIENT_ID:
+  MADOS_YOUTUBE_CLIENT_SECRET:
+  MADOS_YOUTUBE_COMMENTS:
+  MADOS_PINTEREST_APP_ID:
+  MADOS_PINTEREST_APP_SECRET:
+  MADOS_X_CLIENT_ID:
+  MADOS_X_CLIENT_SECRET:
+  MADOS_META_ADS_APP_ID:
+  MADOS_META_ADS_APP_SECRET:
+  MADOS_META_ADS_CONFIG_ID:
+  MADOS_GOOGLE_ADS_CLIENT_ID:
+  MADOS_GOOGLE_ADS_CLIENT_SECRET:
+  MADOS_GOOGLE_ADS_LOGIN_CUSTOMER_ID:
+  MADOS_ADS_CREATE_PAUSED:
+
+x-app: &app
+  build:
+    context: ..
+    dockerfile: infra/docker/app.Dockerfile
+  image: mados-app:selfhost
+  environment: &app-env
+    <<: *provider-env
+    NODE_ENV: production
+    MADOS_ENVIRONMENT: selfhost
+    MADOS_DB_HOST: postgres
+    MADOS_DB_PORT: "5432"
+    MADOS_DB_NAME: mados
+    MADOS_DB_APP_PASSWORD: ${MADOS_DB_APP_PASSWORD:?set it in selfhost/.env}
+    MADOS_DB_MIGRATOR_PASSWORD: ${MADOS_DB_MIGRATOR_PASSWORD:?set it in selfhost/.env}
+    MADOS_KEY_SEED: ${MADOS_KEY_SEED:?set it in selfhost/.env}
+    MADOS_SECRETS_KEYS: ${MADOS_SECRETS_KEYS:?set it in selfhost/.env}
+    MADOS_SECRETS_RETIRED_KEYS:
+    MADOS_FILE_ORIGIN: https://${MADOS_APP_HOST:-localhost}
+    MADOS_SOURCE_URL: ${MADOS_SOURCE_URL:-}
+    MADOS_SCRIPTS_DOMAIN:
+    MADOS_MEDIA_DIR: /var/lib/mados/media
+    MADOS_MEDIA_ORIGIN: https://media.${MADOS_NEUTRAL_DOMAIN:?set it in selfhost/.env}
+    MADOS_WEB_SITES_DOMAIN: sites.${MADOS_NEUTRAL_DOMAIN:?set it in selfhost/.env}
+    MADOS_WEB_PREVIEW_DOMAIN: preview.${MADOS_NEUTRAL_DOMAIN:?set it in selfhost/.env}
+    MADOS_EDITOR_DOMAIN: editor.${MADOS_NEUTRAL_DOMAIN:?set it in selfhost/.env}
+    MADOS_SITES_DOMAIN: pages.sites.${MADOS_NEUTRAL_DOMAIN:?set it in selfhost/.env}
+    MADOS_PREVIEW_ORIGIN: https://p.preview.${MADOS_NEUTRAL_DOMAIN:?set it in selfhost/.env}
+    MADOS_TRUSTED_PROXIES: 10.89.0.250
+    MADOS_BILLING: "off"
+    MADOS_NEUTRAL_DOMAIN: ${MADOS_NEUTRAL_DOMAIN:?set it in selfhost/.env}
+    MADOS_SIGNUP_HOSTS: ${MADOS_SIGNUP_HOSTS:-}
+    MADOS_SIGNUP_NOTIFY_EMAIL:
+    MADOS_TURNSTILE_SITE_KEY:
+    MADOS_TURNSTILE_SECRET_KEY:
+    MADOS_SETUP_TOKEN: ${MADOS_SETUP_TOKEN:-}
+    MEILI_URL: http://meilisearch:7700
+    MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:?set it in selfhost/.env}
+    LIVE_API_URL: http://centrifugo:8000
+    LIVE_API_KEY: ${LIVE_API_KEY:?set it in selfhost/.env}
+    LIVE_TOKEN_SECRET: ${LIVE_TOKEN_SECRET:?set it in selfhost/.env}
+    LIVE_PUBLIC_URL: wss://${MADOS_APP_HOST:-localhost}/connection/websocket
+    ZITADEL_URL: http://zitadel:8080
+    ZITADEL_AUDIENCE: https://zitadel.localhost
+    ZITADEL_SYSTEM_API_KEY: ${ZITADEL_SYSTEM_API_KEY:?set it in selfhost/.env (sh selfhost/init-env.sh makes it)}
+
+services:
+  postgres:
+    image: postgres:17.10-trixie@sha256:7958605b474b3d264a969cb3a123d6aa00ad1e1fe9da8a69984dabb704d93317
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in selfhost/.env}
+      POSTGRES_INITDB_ARGS: --locale-provider=builtin --locale=C.UTF-8
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    shm_size: 256mb
+    healthcheck:
+      test: ["CMD", "pg_isready", "--username", "postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.55.0@sha256:ff546679970126f8822e15d1b6a06bfbff1f2ce2e43f810cfb5258012f92de5c
+    environment:
+      MEILI_ENV: production
+      MEILI_NO_ANALYTICS: "true"
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:?set it in selfhost/.env}
+    volumes:
+      - meilisearch:/meili_data
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:7700/health"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  centrifugo:
+    image: centrifugo/centrifugo:v6.10.2@sha256:34b84f823515927266ce3abfb840fd9e0acabb58805e7e896f5de731217a627d
+    command: ["centrifugo", "--config", "/centrifugo/config.yaml"]
+    environment:
+      CENTRIFUGO_HTTP_API_KEY: ${LIVE_API_KEY:?set it in selfhost/.env}
+      CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY: ${LIVE_TOKEN_SECRET:?set it in selfhost/.env}
+    volumes:
+      - ../packages/platform/live/centrifugo.yaml:/centrifugo/config.yaml:ro
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:8000/health"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  migrate:
+    <<: *app
+    command: ["migrate"]
+    environment: &migrate-env
+      <<: *app-env
+      MADOS_DB_ADMIN_USER: postgres
+      MADOS_DB_ADMIN_PASSWORD: ${POSTGRES_PASSWORD:?set it in selfhost/.env}
+      MADOS_DB_ZITADEL_PASSWORD: ${ZITADEL_DB_PASSWORD:?set it in selfhost/.env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  first-run:
+    <<: *app
+    command: ["migrate"]
+    environment:
+      <<: *migrate-env
+      MADOS_FIRST_RUN_AGENCY: ${MADOS_FIRST_RUN_AGENCY:-}
+      MADOS_FIRST_RUN_OWNER_EMAIL: ${MADOS_FIRST_RUN_OWNER_EMAIL:-}
+      MADOS_FIRST_RUN_OWNER_PASSWORD: ${MADOS_FIRST_RUN_OWNER_PASSWORD:-}
+      MADOS_FIRST_RUN_APP_HOST: ${MADOS_APP_HOST:-localhost}
+    depends_on:
+      zitadel:
+        condition: service_healthy
+    restart: "no"
+
+  zitadel:
+    image: ghcr.io/zitadel/zitadel:v4.20.1@sha256:4817dbd8896306867f28bba63e7dc3526b2d2646ac7111db9524eb3ab6e82301
+    command: ["start-from-init", "--masterkeyFromEnv", "--tlsMode", "external"]
+    environment:
+      ZITADEL_MASTERKEY: ${ZITADEL_MASTERKEY:?set it in selfhost/.env (exactly 32 characters)}
+      ZITADEL_PORT: "8080"
+      ZITADEL_EXTERNALDOMAIN: zitadel.localhost
+      ZITADEL_EXTERNALPORT: "443"
+      ZITADEL_EXTERNALSECURE: "true"
+      ZITADEL_TLS_ENABLED: "false"
+      ZITADEL_DATABASE_POSTGRES_HOST: postgres
+      ZITADEL_DATABASE_POSTGRES_PORT: "5432"
+      ZITADEL_DATABASE_POSTGRES_DATABASE: zitadel
+      ZITADEL_DATABASE_POSTGRES_USER_USERNAME: zitadel
+      ZITADEL_DATABASE_POSTGRES_USER_PASSWORD: ${ZITADEL_DB_PASSWORD:?set it in selfhost/.env}
+      ZITADEL_DATABASE_POSTGRES_USER_SSL_MODE: disable
+      ZITADEL_DATABASE_POSTGRES_ADMIN_USERNAME: zitadel
+      ZITADEL_DATABASE_POSTGRES_ADMIN_PASSWORD: ${ZITADEL_DB_PASSWORD:?set it in selfhost/.env}
+      ZITADEL_DATABASE_POSTGRES_ADMIN_SSL_MODE: disable
+      ZITADEL_DATABASE_POSTGRES_ADMIN_EXISTINGDATABASE: zitadel
+      ZITADEL_FIRSTINSTANCE_INSTANCENAME: Operators
+      ZITADEL_FIRSTINSTANCE_ORG_NAME: Operators
+      ZITADEL_FIRSTINSTANCE_ORG_HUMAN_PASSWORD: ${ZITADEL_ADMIN_PASSWORD:?set it in selfhost/.env (sh selfhost/init-env.sh makes it)}
+      ZITADEL_DEFAULTINSTANCE_FEATURES_LOGINV2_REQUIRED: "true"
+      ZITADEL_OIDC_DEFAULTLOGINURLV2: /sign-in?authRequest=
+      ZITADEL_OIDC_DEFAULTLOGOUTURLV2: /sign-in?signedOut=1&post_logout_redirect=
+      ZITADEL_SYSTEMDEFAULTS_PASSWORDHASHER_HASHER_ALGORITHM: bcrypt
+      ZITADEL_SYSTEMDEFAULTS_PASSWORDHASHER_HASHER_COST: "10"
+      ZITADEL_SYSTEMDEFAULTS_TARPIT_MINFAILEDATTEMPTS: "1000000"
+      ZITADEL_CACHES_CONNECTORS_MEMORY_ENABLED: "true"
+      ZITADEL_CACHES_INSTANCE_CONNECTOR: ""
+      ZITADEL_CACHES_ORGANIZATION_CONNECTOR: ""
+      ZITADEL_CACHES_MILESTONES_CONNECTOR: memory
+      ZITADEL_PROJECTIONS_HANDLEACTIVEINSTANCES: 30m
+      ZITADEL_INSTANCEHOSTHEADERS: x-mados-instance-host
+      ZITADEL_PUBLICHOSTHEADERS: x-mados-public-host
+      ZITADEL_LOGSTORE_ACCESS_STDOUT_ENABLED: "false"
+      ZITADEL_TELEMETRY_ENABLED: "false"
+      ZITADEL_SERVICEPING_ENABLED: "false"
+      ZITADEL_DEFAULTINSTANCE_NOTIFICATIONPOLICY_PASSWORDCHANGE: "false"
+      ZITADEL_SYSTEMAPIUSERS: '{"mados":{"KeyData":"${ZITADEL_SYSTEM_API_PUBLIC_KEY:?set it in selfhost/.env (sh selfhost/init-env.sh makes it)}","Memberships":[{"MemberType":"System","Roles":["SYSTEM_OWNER","IAM_OWNER","ORG_OWNER","IAM_LOGIN_CLIENT"]}]}}'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "/app/zitadel", "ready"]
+      interval: 10s
+      timeout: 30s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+
+  app:
+    <<: *app
+    command: ["all"]
+    volumes:
+      - media:/var/lib/mados/media
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      first-run:
+        condition: service_completed_successfully
+      meilisearch:
+        condition: service_healthy
+      centrifugo:
+        condition: service_healthy
+      zitadel:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2.10.2@sha256:c3d7ee5d2b11f9dc54f947f68a734c84e9c9666c92c88a7f30b9cba5da182adb
+    environment:
+      MADOS_APP_HOST: ${MADOS_APP_HOST:-localhost}
+      MADOS_TLS: ${MADOS_ACME_EMAIL:-internal}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    ports:
+      - "${MADOS_BIND_ADDRESS:-127.0.0.1}:80:80"
+      - "${MADOS_BIND_ADDRESS:-127.0.0.1}:443:443"
+    networks:
+      default:
+        ipv4_address: 10.89.0.250
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 10.89.0.0/24
+
+volumes:
+  postgres:
+  meilisearch:
+  media:
+  caddy-data:
+  caddy-config:

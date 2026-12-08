@@ -1,0 +1,433 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794528000000,
+      "tag": "0001_platform",
+      "breakpoints": false
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794538000000,
+      "tag": "0002_move_rules",
+      "breakpoints": false
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795530000000,
+      "tag": "0003_app_access",
+      "breakpoints": false
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795530100000,
+      "tag": "0004_app_access_moves",
+      "breakpoints": false
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795530200000,
+      "tag": "0005_app_access_authority",
+      "breakpoints": false
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795530300000,
+      "tag": "0006_credentials_by_definer",
+      "breakpoints": false
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795530400000,
+      "tag": "0007_account_rows_at_account_scope",
+      "breakpoints": false
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795530500000,
+      "tag": "0008_profiles_as_users_update_has_them",
+      "breakpoints": false
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795530600000,
+      "tag": "0009_operator_access_by_definer",
+      "breakpoints": false
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795530700000,
+      "tag": "0010_invitations_by_definer",
+      "breakpoints": false
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795530800000,
+      "tag": "0011_oauth_code_exchange",
+      "breakpoints": false
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795530900000,
+      "tag": "0012_retention_nightly",
+      "breakpoints": false
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795531000000,
+      "tag": "0013_apps_sign_in_through_zitadel",
+      "breakpoints": false
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796400000000,
+      "tag": "0014_invitations_proved",
+      "breakpoints": false
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796400600000,
+      "tag": "0015_app_access_asks_the_tools_right",
+      "breakpoints": false
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796400700000,
+      "tag": "0016_a_signup_invites_its_client",
+      "breakpoints": false
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796400800000,
+      "tag": "0017_time_zone_in_one_place",
+      "breakpoints": false
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796400900000,
+      "tag": "0018_script_host_blocklist",
+      "breakpoints": false
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796500000000,
+      "tag": "0019_revocations_in_the_recovery_journal",
+      "breakpoints": false
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796500100000,
+      "tag": "0020_sign_in_attempts",
+      "breakpoints": false
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796500200000,
+      "tag": "0021_removals_in_the_recovery_journal",
+      "breakpoints": false
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796500300000,
+      "tag": "0022_rotations_in_the_recovery_journal",
+      "breakpoints": false
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796500400000,
+      "tag": "0023_grant_spends",
+      "breakpoints": false
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796500500000,
+      "tag": "0024_own_objects_from_every_scope",
+      "breakpoints": false
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796500600000,
+      "tag": "0025_developer_app_secrets_in_the_recovery_journal",
+      "breakpoints": false
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796500700000,
+      "tag": "0026_owner_of_a_new_account",
+      "breakpoints": false
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796500800000,
+      "tag": "0027_grant_raises_by_definer",
+      "breakpoints": false
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796500900000,
+      "tag": "0028_owner_with_a_password_at_creation",
+      "breakpoints": false
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796501000000,
+      "tag": "0029_sign_in_attempts_in_the_tool_layer",
+      "breakpoints": false
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796501100000,
+      "tag": "0030_reach_tests_a_null_never_passes",
+      "breakpoints": false
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796501200000,
+      "tag": "0031_history_imports",
+      "breakpoints": false
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796501300000,
+      "tag": "0032_a_platform_job_revokes_an_app_of_its_sub_account",
+      "breakpoints": false
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796501400000,
+      "tag": "0033_operators_invited",
+      "breakpoints": false
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796501500000,
+      "tag": "0034_live_followers",
+      "breakpoints": false
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796501600000,
+      "tag": "0035_notification_subjects",
+      "breakpoints": false
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796501700000,
+      "tag": "0036_sign_in_decided_first",
+      "breakpoints": false
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796501800000,
+      "tag": "0037_imports_from_other_crms",
+      "breakpoints": false
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796501900000,
+      "tag": "0038_restore_holds_keys_and_grants",
+      "breakpoints": false
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797970000000,
+      "tag": "0039_imported_orders",
+      "breakpoints": false
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1797970000100,
+      "tag": "0040_restore_ends_staff_sessions",
+      "breakpoints": false
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797970000200,
+      "tag": "0041_grants_by_definer",
+      "breakpoints": false
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797970000300,
+      "tag": "0042_relay_events_taken",
+      "breakpoints": false
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797970000400,
+      "tag": "0043_relay_connection_kept_once",
+      "breakpoints": false
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797970000500,
+      "tag": "0044_generic_objects_by_definer",
+      "breakpoints": false
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797970000600,
+      "tag": "0045_generic_objects_closed",
+      "breakpoints": false
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1797970000700,
+      "tag": "0046_removed_user_sessions_end",
+      "breakpoints": false
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1797970000800,
+      "tag": "0047_business_hours_writer",
+      "breakpoints": false
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1797970000900,
+      "tag": "0048_password_reset_entries",
+      "breakpoints": false
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1797970001000,
+      "tag": "0049_accept_under_room_lock",
+      "breakpoints": false
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1797970001100,
+      "tag": "0050_menu_layouts_and_pins",
+      "breakpoints": false
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1797970001200,
+      "tag": "0051_menu_assignments",
+      "breakpoints": false
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1797970001300,
+      "tag": "0052_announcements",
+      "breakpoints": false
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1797970001400,
+      "tag": "0053_user_names",
+      "breakpoints": false
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1797970001500,
+      "tag": "0054_appointment_times_shown",
+      "breakpoints": false
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1797970001600,
+      "tag": "0055_grant_raise_settled",
+      "breakpoints": false
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1797980000000,
+      "tag": "0056_grant_raise_settled_by_its_user",
+      "breakpoints": false
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1798100000000,
+      "tag": "0057_grant_raise_room_of_its_approval",
+      "breakpoints": false
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1798100001000,
+      "tag": "0058_own_provider_health",
+      "breakpoints": false
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1798100002000,
+      "tag": "0059_gemini_search_setting",
+      "breakpoints": false
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1798100003000,
+      "tag": "0060_deferred_approved_wallet_usage",
+      "breakpoints": false
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1798100004000,
+      "tag": "0061_email_unconfirmed_writer",
+      "breakpoints": false
+    }
+  ]
+}

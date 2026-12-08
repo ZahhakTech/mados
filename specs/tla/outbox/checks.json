@@ -1,0 +1,21 @@
+{
+  "about": "What pnpm tla runs for the outbox model. expect is \"pass\", or the one property the broken variant must violate. The default set finishes in minutes on a laptop; --big runs the larger constants, on a throwaway VM.",
+  "spec": "Outbox.tla",
+  "traces": "traces",
+  "default": [
+    { "name": "safety", "config": "Outbox.cfg", "expect": "pass" },
+    { "name": "promotion", "config": "Promotion.cfg", "expect": "pass" },
+    { "name": "liveness", "config": "Liveness.cfg", "expect": "pass" },
+    { "name": "variant memory-position", "config": "variants/memory-position.cfg", "expect": { "violates": "NoLoss" } },
+    { "name": "variant past-oldest-running", "config": "variants/past-oldest-running.cfg", "expect": { "violates": "AtLeastOnce" } },
+    { "name": "variant no-receipts", "config": "variants/no-receipts.cfg", "expect": { "violates": "ExactlyOnce" } },
+    { "name": "variant txid-ids", "config": "variants/txid-ids.cfg", "expect": { "violates": "ExactlyOnce" } },
+    { "name": "variant events-own-txn", "config": "variants/events-own-txn.cfg", "expect": { "violates": "NoPublishBeforeCommit" } },
+    { "name": "variant stuck-batch", "config": "variants/stuck-batch.cfg", "expect": { "violates": "EventuallyPublished" } }
+  ],
+  "big": [
+    { "name": "big safety", "config": "big/Safety.cfg", "expect": "pass" },
+    { "name": "big batch", "config": "big/Batch.cfg", "expect": "pass" },
+    { "name": "big liveness", "config": "big/Liveness.cfg", "expect": "pass" }
+  ]
+}

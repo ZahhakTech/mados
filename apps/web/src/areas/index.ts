@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Hachly Limited and contributors
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms: see LICENSE-EXCEPTION.md and NOTICE
+
+import { area as account, clientBillingSection } from '../account/area.tsx';
+import { area as ai } from '../ai/area.tsx';
+import { area as automation } from '../automation/area.tsx';
+import { area as crm } from '../crm/area.tsx';
+import { area as marketing } from '../marketing/area.tsx';
+import { area as messaging } from '../messaging/area.tsx';
+import { area as money } from '../money/area.tsx';
+import { area as portal } from '../portal/area.tsx';
+import { area as sites } from '../sites/area.tsx';
+import type { ComponentType } from 'react';
+import type { ToolName } from '../api/tools.generated.ts';
+import { SETTINGS_GROUPS, type AreaCommand, type RecordSidePart, type SettingsSection } from './types.ts';
+
+export const areas = { account, crm, messaging, automation, money, sites, portal, marketing, ai };
+
+const all = Object.values(areas);
+
+export const settingsSections: readonly SettingsSection[] = SETTINGS_GROUPS.flatMap((group) => all.flatMap((a) => a.settings.filter((s) => s.group === group)));
+export const clientSettingsSections = SETTINGS_GROUPS.flatMap(group =>
+  settingsSections.map(section => section.id === 'billing' ? clientBillingSection : section).filter(section => section.group === group));
+export const atAccount = (s: SettingsSection): boolean => s.group === 'agency';
+const toolsOf = (sections: readonly SettingsSection[]): readonly ToolName[] => [...new Set(sections.map((s) => s.tool))].sort();
+export const settingsToolsHere = toolsOf(clientSettingsSections.filter((s) => !atAccount(s)));
+export const settingsToolsAtAccount = toolsOf(settingsSections.filter(atAccount));
+
+export const areaShellParts: readonly ComponentType[] = all.flatMap((a) => a.shell ?? []);
+
+export function recordSideParts(kind: string): readonly RecordSidePart[] {
+  return all.flatMap((a) => (a.recordSide ?? []).filter((part) => part.kinds.includes(kind)));
+}
+
+export const areaCommands: readonly AreaCommand[] = all.flatMap((a) => a.commands);
+
+export function settingsSection(id: string): SettingsSection | null {
+  return settingsSections.find((s) => s.id === id) ?? null;
+}

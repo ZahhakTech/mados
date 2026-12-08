@@ -1,0 +1,11 @@
+{
+  "about": "What pnpm tla runs for the Wallet model. expect is \"pass\", or the one property the broken variant must violate.",
+  "spec": "Wallet.tla",
+  "default": [
+    { "name": "safety", "config": "Wallet.cfg", "expect": "pass" },
+    { "name": "variant check-then-charge", "config": "variants/check-then-charge.cfg", "expect": { "violates": "NoOverspend" } },
+    { "name": "variant refill-inside", "config": "variants/refill-inside.cfg", "expect": { "violates": "NoDeadlock" } },
+    { "name": "variant no-op-key", "config": "variants/no-op-key.cfg", "expect": { "violates": "OnePerOp" } }
+  ],
+  "big": []
+}

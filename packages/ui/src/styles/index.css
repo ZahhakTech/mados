@@ -1,0 +1,124 @@
+/* Copyright (c) 2026 Hachly Limited and contributors
+   SPDX-License-Identifier: AGPL-3.0-only
+   Additional terms: see LICENSE-EXCEPTION.md and NOTICE */
+
+@import 'tailwindcss';
+@import './tokens.css';
+
+@source '..';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@custom-variant menu ([data-menu] &);
+
+@custom-variant readonly (&[readonly]:not(:disabled));
+
+@custom-variant flat {
+  [data-flat] & {
+    @slot;
+  }
+  &[data-flat] {
+    @slot;
+  }
+}
+
+@layer base {
+  html {
+    @apply bg-bg font-sans text-text antialiased;
+  }
+
+  body {
+    @apply min-h-dvh text-body wrap-break-word;
+  }
+
+  *,
+  ::before,
+  ::after {
+    @apply border-border;
+  }
+
+  ::placeholder {
+    @apply text-text-placeholder;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-focus;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0s !important;
+      transition-duration: 0s !important;
+    }
+  }
+}
+
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select,
+  [contenteditable='true'] {
+    font-size: var(--text-heading);
+  }
+}
+
+@utility tap-area {
+  @media (pointer: coarse) {
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--spacing-control));
+      height: max(100%, var(--spacing-control));
+      transform: translate(-50%, -50%);
+    }
+  }
+}
+
+textarea.font-mono,
+input.font-mono:not([type='number'], [type='time'], [type='date'], [type='datetime-local']),
+pre,
+code {
+  font-family: var(--font-code);
+}
+
+@utility glass {
+  background-color: var(--surface);
+  box-shadow: inset 0 1px 0 0 var(--glass-edge), var(--shadow-menu);
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: var(--glass);
+    -webkit-backdrop-filter: blur(var(--blur-glass)) saturate(1.6);
+    backdrop-filter: blur(var(--blur-glass)) saturate(1.6);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@utility glass-pane {
+  background-color: var(--surface);
+  box-shadow: inset 0 1px 0 0 var(--glass-edge), var(--shadow-menu);
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: var(--glass-pane);
+    -webkit-backdrop-filter: blur(var(--blur-glass));
+    backdrop-filter: blur(var(--blur-glass));
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@utility scrollbar-quiet {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  &:hover {
+    scrollbar-color: var(--border-strong) transparent;
+  }
+}

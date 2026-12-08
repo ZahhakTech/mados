@@ -1,0 +1,118 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  selfhost:
+    if: github.event_name == 'workflow_dispatch' || github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      COMPOSE: docker compose -f selfhost/compose.yaml --env-file selfhost/.env
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: selfhost/.env, as the README says
+        run: |
+          sh selfhost/init-env.sh
+          sed -i -e 's/^MADOS_NEUTRAL_DOMAIN=$/MADOS_NEUTRAL_DOMAIN=agencies.invalid/' \
+            -e 's/^MADOS_FIRST_RUN_AGENCY=$/MADOS_FIRST_RUN_AGENCY=Release Check/' \
+            -e 's/^MADOS_FIRST_RUN_OWNER_EMAIL=$/MADOS_FIRST_RUN_OWNER_EMAIL=owner@release.example/' selfhost/.env
+
+      - name: Build and start
+        run: $COMPOSE up --build -d
+
+      - name: Every service settles
+        run: |
+          for i in $(seq 1 90); do
+            states=$($COMPOSE ps -a --format '{{.Service}}|{{.State}}|{{.Health}}|{{.ExitCode}}')
+            settled=0
+            echo "$states" | awk -F'|' '
+              ($1 == "migrate" || $1 == "first-run") { if ($2 != "exited") busy = 1; else if ($4 != "0") failed = 1; next }
+              { if ($2 == "exited" || $3 == "unhealthy") failed = 1; else if ($2 != "running" || $3 == "starting") busy = 1 }
+              END { exit failed ? 2 : busy ? 1 : 0 }' || settled=$?
+            case $settled in
+              0) echo "$states"; exit 0 ;;
+              2) echo "$states"; echo "a service failed"; exit 1 ;;
+            esac
+            sleep 10
+          done
+          echo "$states"; echo "not settled after 15 minutes"; exit 1
+
+      - name: The install answers through Caddy over HTTPS
+        run: |
+          $COMPOSE exec -T caddy cat /data/caddy/pki/authorities/local/root.crt > caddy-root.crt
+          health=$(curl --silent --max-time 10 --cacert caddy-root.crt https://localhost/health)
+          echo "$health"
+          echo "$health" | jq -e '.ok == true and .database == "ok"'
+          curl --silent --max-time 10 --cacert caddy-root.crt -H 'accept: text/html' https://localhost/sign-in | grep -E '<script[^>]+src="/assets/[^"]+\.js"'
+          curl --silent --max-time 10 -o /dev/null -w '%{http_code} %{redirect_url}\n' http://localhost/health | grep -E '^30[178] https://localhost/'
+          $COMPOSE logs --no-color first-run | grep '"first run"' | grep '"outcome":"done"'
+
+      - name: Keep the logs
+        if: failure()
+        run: $COMPOSE logs --no-color > compose.log 2>&1 || true
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: compose-log
+          path: compose.log
+          retention-days: 14
+
+  cli:
+    needs: selfhost
+    if: github.event_name == 'push' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Use the pnpm version pinned in package.json
+        run: corepack enable pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the CLI
+        run: pnpm --filter @mados/cli build
+
+      - name: The package, as the tag names it
+        working-directory: tools/cli
+        run: |
+          npm pkg set version="${GITHUB_REF_NAME#v}" repository.type=git repository.url="git+https://github.com/${GITHUB_REPOSITORY}.git" repository.directory=tools/cli
+          npm pkg delete private
+          cp ../../LICENSE-MIT LICENSE
+          pnpm pack --pack-destination "$RUNNER_TEMP"
+
+      - name: Is there an npm token
+        id: npm
+        run: if [ -n "$TOKEN" ]; then echo "present=yes" >> "$GITHUB_OUTPUT"; fi
+        env:
+          TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Publish to npm
+        if: steps.npm.outputs.present == 'yes'
+        run: npm publish "$RUNNER_TEMP"/mados-cli-*.tgz --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

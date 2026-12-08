@@ -1,0 +1,46 @@
+{
+  "name": "@mados/pages",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p . --pretty false",
+    "lint": "eslint --max-warnings 0 --format ../../../tools/agent/eslint-formatter.cjs .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource/dancing-script": "catalog:",
+    "@fontsource/noto-emoji": "catalog:",
+    "@fontsource/noto-sans": "catalog:",
+    "@fontsource/noto-sans-arabic": "catalog:",
+    "@fontsource/noto-sans-armenian": "catalog:",
+    "@fontsource/noto-sans-georgian": "catalog:",
+    "@fontsource/noto-sans-hebrew": "catalog:",
+    "@mados/record-core": "workspace:*",
+    "@mados/shared": "workspace:*",
+    "html-to-text": "catalog:",
+    "mjml-core": "catalog:",
+    "mjml-preset-core": "catalog:",
+    "pdfmake": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "sanitize-html": "catalog:",
+    "sharp": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/html-to-text": "catalog:",
+    "@types/mjml-core": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@types/sanitize-html": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

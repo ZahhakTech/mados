@@ -1,0 +1,606 @@
+// Copyright (c) 2026 Hachly Limited and contributors
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms: see LICENSE-EXCEPTION.md and NOTICE
+
+import {
+  Badge,
+  Button,
+  Dialog,
+  DialogContent,
+  EmptyState,
+  FieldRow,
+  Icon,
+  Input,
+  Mono,
+  Notice,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+} from '@mados/ui';
+import { AtSign, Globe, Inbox, Plus, RefreshCw, Trash2, Unplug } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useToolQuery } from '../../api/api-context.tsx';
+import { useApp } from '../../app-context.tsx';
+import type { MessageKey } from '../../i18n/translator.ts';
+import { ReadError, ReadOnlyNotice, SectionHeader, useSettingsAccess, useSettingsChange } from '../../settings/access.tsx';
+import { CopyValue, SettingsCard, SettingsCardBody, SettingsColumns, SettingsField, SettingsSection } from '../../settings/section.tsx';
+import { IfMay } from '../../shared/may.tsx';
+import { useGoogleDisclosure } from '../../shared/google-disclosure.tsx';
+import { GmailDialog } from './gmail-dialog.tsx';
+import { MAILBOX_READS, useMailboxSignIn, type SignInProvider } from './mailbox-sign-in.ts';
+import { rulesOf, TrackingLoading, TrackingToggle, useTracking } from './tracking.tsx';
+
+interface Sender {
+  id: string;
+  address: string;
+  displayName: string;
+  replyTo: string | null;
+  domainId: string | null;
+  ready: boolean;
+  isSubAccountDefault: boolean;
+  isMyDefault: boolean;
+}
+
+interface Domain {
+  id: string;
+  domain: string;
+  replyDomain: string;
+  status: 'pending' | 'verified' | 'failing';
+  canSend: boolean;
+  statusReason: string | null;
+  records: { kind: string; host: string; type: string; value: string; status: string; problem: string | null }[];
+  senders: Sender[];
+  checkedAt: string | null;
+}
+
+const READS = ['email-domains.list', 'email-domains.get'] as const;
+const SYNC_TONE = { syncing: 'neutral', 'up-to-date': 'success', behind: 'warning', 'needs-reconnect': 'danger', stopped: 'neutral', 'send-only': 'neutral' } as const;
+
+function ImapDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const { t } = useApp();
+  const { change } = useSettingsChange();
+  const [form, setForm] = useState({ host: '', port: '993', username: '', password: '', smtpHost: '', smtpPort: '465' });
+  const [problem, setProblem] = useState<string | null>(null);
+  const set = (field: keyof typeof form) => (e: { target: { value: string } }) => setForm((now) => ({ ...now, [field]: e.target.value }));
+  const port = (value: string) => Number.parseInt(value, 10);
+  const ready = form.host.trim() !== '' && form.username.trim() !== '' && form.password !== '' && Number.isInteger(port(form.port));
+  const connect = async () => {
+    setProblem(null);
+    const credentials = {
+      host: form.host.trim(),
+      port: port(form.port),
+      username: form.username.trim(),
+      password: form.password,
+      ...(form.smtpHost.trim() ? { smtpHost: form.smtpHost.trim() } : {}),
+      ...(Number.isInteger(port(form.smtpPort)) ? { smtpPort: port(form.smtpPort) } : {}),
+    };
+    const done = await change({
+      tool: 'mailboxes.connect',
+      input: { provider: 'imap', credentials },
+      done: (m) => t('messaging.email.mailboxConnected', { address: m.address }),
+      refresh: MAILBOX_READS,
+      manage: false,
+      onError: (error) => {
+        setProblem(error.message);
+        return true;
+      },
+    });
+    if (done.ok) {
+      setForm({ host: '', port: '993', username: '', password: '', smtpHost: '', smtpPort: '465' });
+      onOpenChange(false);
+    }
+  };
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent title={t('messaging.email.connectImap')} description={t('messaging.email.connectImapDescription')} closeLabel={t('shell.close')}>
+        <div className="flex flex-col gap-3">
+          <FieldRow label={t('messaging.email.imapHost')} htmlFor="imap-host">
+            <Input id="imap-host" placeholder={t('messaging.email.imapHostPlaceholder')} value={form.host} onChange={set('host')} data-testid="imap-host" />
+          </FieldRow>
+          <FieldRow label={t('messaging.email.imapPort')} htmlFor="imap-port">
+            <Input id="imap-port" inputMode="numeric" value={form.port} onChange={set('port')} data-testid="imap-port" />
+          </FieldRow>
+          <FieldRow label={t('messaging.email.imapUsername')} htmlFor="imap-username">
+            <Input id="imap-username" autoComplete="username" value={form.username} onChange={set('username')} data-testid="imap-username" />
+          </FieldRow>
+          <FieldRow label={t('messaging.email.imapPassword')} htmlFor="imap-password">
+            <Input id="imap-password" type="password" autoComplete="new-password" value={form.password} onChange={set('password')} data-testid="imap-password" />
+          </FieldRow>
+          <FieldRow label={t('messaging.email.smtpHost')} htmlFor="smtp-host">
+            <Input id="smtp-host" placeholder={t('messaging.email.smtpHostPlaceholder')} value={form.smtpHost} onChange={set('smtpHost')} data-testid="smtp-host" />
+          </FieldRow>
+          <FieldRow label={t('messaging.email.smtpPort')} htmlFor="smtp-port">
+            <Input id="smtp-port" inputMode="numeric" value={form.smtpPort} onChange={set('smtpPort')} data-testid="smtp-port" />
+          </FieldRow>
+          {problem ? <Notice tone="danger" title={t('messaging.email.refused')} description={problem} /> : null}
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={() => onOpenChange(false)}>
+              {t('records.cancel')}
+            </Button>
+            <Button variant="primary" disabled={!ready} onClick={() => void connect()} data-testid="imap-connect">
+              {t('messaging.email.connect')}
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function SyncStatus({ id }: { id: string }) {
+  const { t, format } = useApp();
+  const status = useToolQuery('mailboxes.sync-status', { id });
+  if (!status.data) return null;
+  const { state, lastSyncAt, backlog } = status.data;
+  return (
+    <span className="flex items-center gap-2" data-testid={`mailbox-sync-${id}`}>
+      <Badge tone={SYNC_TONE[state]}>{t(`messaging.email.sync.${state}` as MessageKey)}</Badge>
+      {backlog > 0 ? <span className="text-small text-text-muted">{t('messaging.email.syncBacklog', { count: backlog })}</span> : null}
+      {lastSyncAt ? <span className="text-small text-text-muted">{t('messaging.email.lastSynced', { when: format.dateTime(new Date(lastSyncAt)) })}</span> : null}
+    </span>
+  );
+}
+const DOMAIN_TONE = { pending: 'warning', verified: 'success', failing: 'danger' } as const;
+
+function AddDomainDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const { t } = useApp();
+  const { change } = useSettingsChange();
+  const [domain, setDomain] = useState('');
+  const [problem, setProblem] = useState<string | null>(null);
+  const add = async () => {
+    setProblem(null);
+    const done = await change({
+      tool: 'email-domains.create',
+      input: { domain: domain.trim() },
+      done: (d) => t('messaging.email.domainAdded', { domain: d.domain }),
+      refresh: READS,
+      onError: (error) => {
+        setProblem(error.message);
+        return true;
+      },
+    });
+    if (done.ok) {
+      setDomain('');
+      onOpenChange(false);
+    }
+  };
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent title={t('messaging.email.addDomain')} description={t('messaging.email.addDomainDescription')} closeLabel={t('shell.close')}>
+        <div className="flex flex-col gap-3">
+          <FieldRow label={t('messaging.email.domain')} htmlFor="domain-name">
+            <Input id="domain-name" placeholder={t('messaging.email.domainPlaceholder')} value={domain} onChange={(e) => setDomain(e.target.value)} data-testid="domain-name" />
+          </FieldRow>
+          {problem ? <Notice tone="danger" title={t('messaging.email.refused')} description={problem} /> : null}
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={() => onOpenChange(false)}>
+              {t('records.cancel')}
+            </Button>
+            <Button variant="primary" disabled={!domain.trim()} onClick={() => void add()} data-testid="domain-add-go">
+              {t('messaging.email.addDomain')}
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function AddSenderDialog({ domain, onClose }: { domain: Domain | null; onClose: () => void }) {
+  const { t } = useApp();
+  const { change } = useSettingsChange();
+  const [local, setLocal] = useState('');
+  const [name, setName] = useState('');
+  const [replyTo, setReplyTo] = useState('');
+  const [problem, setProblem] = useState<string | null>(null);
+  if (!domain) return null;
+  const add = async () => {
+    setProblem(null);
+    const done = await change({
+      tool: 'email-senders.create',
+      input: { address: `${local.trim()}@${domain.domain}`, displayName: name.trim(), ...(replyTo.trim() ? { replyTo: replyTo.trim() } : {}) },
+      done: (s) => t('messaging.email.senderAdded', { address: s.address }),
+      refresh: READS,
+      onError: (error) => {
+        setProblem(error.message);
+        return true;
+      },
+    });
+    if (done.ok) onClose();
+  };
+  return (
+    <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
+      <DialogContent title={t('messaging.email.addSender')} closeLabel={t('shell.close')}>
+        <div className="flex flex-col gap-3">
+          <FieldRow label={t('messaging.email.address')} htmlFor="sender-local">
+            <span className="flex items-center gap-1">
+              <Input id="sender-local" value={local} onChange={(e) => setLocal(e.target.value)} data-testid="sender-local" />
+              <Mono className="shrink-0 text-text-muted">{`@${domain.domain}`}</Mono>
+            </span>
+          </FieldRow>
+          <FieldRow label={t('messaging.email.displayName')} htmlFor="sender-name">
+            <Input id="sender-name" value={name} onChange={(e) => setName(e.target.value)} data-testid="sender-name" />
+          </FieldRow>
+          <FieldRow label={t('messaging.email.replyTo')} htmlFor="sender-reply">
+            <Input id="sender-reply" type="email" value={replyTo} onChange={(e) => setReplyTo(e.target.value)} />
+          </FieldRow>
+          {problem ? <Notice tone="danger" title={t('messaging.email.refused')} description={problem} /> : null}
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={onClose}>
+              {t('records.cancel')}
+            </Button>
+            <Button variant="primary" disabled={!local.trim() || !name.trim()} onClick={() => void add()} data-testid="sender-add-go">
+              {t('messaging.email.addSender')}
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+
+function DomainCard({ domain, readOnly, onAddSender }: { domain: Domain; readOnly: boolean; onAddSender: () => void }) {
+  const { t, format } = useApp();
+  const { change } = useSettingsChange();
+  const notes = [domain.statusReason, domain.checkedAt ? t('messaging.email.checkedAt', { time: format.dateTime(new Date(domain.checkedAt)) }) : null].filter((n): n is string => Boolean(n));
+  return (
+    <SettingsCard
+      title={<span className="font-mono">{domain.domain}</span>}
+      description={notes.length ? notes.join(' · ') : null}
+      data-testid="email-domain"
+      aside={
+        <>
+          <Badge tone={DOMAIN_TONE[domain.status]}>{t(`messaging.email.status.${domain.status}` as MessageKey)}</Badge>
+          <Button size="sm" disabled={readOnly} onClick={() => void change({ tool: 'email-domains.verify', input: { id: domain.id }, done: (d) => t(d.canSend ? 'messaging.email.verified' : 'messaging.email.notYet'), refresh: READS })} data-testid="domain-verify">
+            <Icon icon={RefreshCw} size="sm" />
+            {t('messaging.email.verify')}
+          </Button>
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            aria-label={t('messaging.email.removeDomain')}
+            disabled={readOnly}
+            onClick={() => void change({ tool: 'email-domains.delete', input: { id: domain.id }, done: () => t('messaging.email.domainRemoved', { domain: domain.domain }), refresh: READS })}
+          >
+            <Icon icon={Trash2} size="sm" />
+          </Button>
+        </>
+      }
+    >
+      <Table aria-label={t('messaging.email.records')}>
+        <TableHeader>
+          <tr>
+            <TableHead className="ps-6">{t('messaging.email.recordType')}</TableHead>
+            <TableHead>{t('messaging.email.host')}</TableHead>
+            <TableHead>{t('messaging.email.value')}</TableHead>
+            <TableHead className="pe-6">{t('messaging.email.recordStatus')}</TableHead>
+          </tr>
+        </TableHeader>
+        <TableBody>
+          {domain.records.map((r) => (
+            <tr key={`${r.kind}-${r.host}`} className="align-top">
+              <TableCell className="ps-6">
+                <Mono className="text-mono-meta">{r.type}</Mono>
+              </TableCell>
+              <TableCell>
+                <CopyValue wrap value={r.host} copyLabel={t('messaging.email.copyHost')} copiedLabel={t('messaging.email.copied')} data-testid="dns-host" />
+              </TableCell>
+              <TableCell>
+                <CopyValue wrap value={r.value} copyLabel={t('messaging.email.copyValue')} copiedLabel={t('messaging.email.copied')} data-testid="dns-value" />
+              </TableCell>
+              <TableCell className="pe-6">
+                <Badge tone={r.status === 'verified' ? 'success' : r.status === 'wrong' ? 'danger' : 'warning'}>{t(`messaging.email.record.${r.status}` as MessageKey)}</Badge>
+                {r.problem ? <span className="block text-caption text-text-muted">{r.problem}</span> : null}
+              </TableCell>
+            </tr>
+          ))}
+        </TableBody>
+      </Table>
+      <div className="flex flex-col gap-3 border-t border-border px-6 py-4">
+        <div className="flex items-center justify-between gap-2">
+          <h4 className="text-body-medium text-text">{t('messaging.email.senders')}</h4>
+          <Button size="sm" disabled={readOnly || !domain.canSend} onClick={onAddSender} data-testid="sender-add">
+            <Icon icon={Plus} size="sm" />
+            {t('messaging.email.addSender')}
+          </Button>
+        </div>
+        {domain.senders.length === 0 ? (
+          <p className="text-small text-text-muted">{domain.canSend ? t('messaging.email.noSenders') : t('messaging.email.verifyFirst')}</p>
+        ) : (
+          <ul className="flex flex-col divide-y divide-border rounded-md border border-border">
+            {domain.senders.map((s) => (
+              <li key={s.id} className="flex flex-wrap items-center gap-2 px-3 py-2" data-testid="email-sender">
+                <Icon icon={AtSign} size="sm" className="text-text-muted" />
+                <span className="text-body-medium text-text">{s.displayName}</span>
+                <Mono className="text-mono-meta text-text-secondary">{s.address}</Mono>
+                {s.isSubAccountDefault ? <Badge tone="accent">{t('messaging.email.subAccountDefault')}</Badge> : null}
+                {s.isMyDefault ? <Badge>{t('messaging.email.myDefault')}</Badge> : null}
+                <span className="ms-auto flex gap-1">
+                  {s.isMyDefault ? null : (
+                    <Button size="sm" variant="ghost" onClick={() => void change({ tool: 'email-senders.update', input: { id: s.id, default: 'mine' }, done: () => t('messaging.email.myDefaultSet'), refresh: READS, manage: false })}>
+                      {t('messaging.email.makeMine')}
+                    </Button>
+                  )}
+                  {s.isSubAccountDefault ? null : (
+                    <Button size="sm" variant="ghost" disabled={readOnly} onClick={() => void change({ tool: 'email-senders.update', input: { id: s.id, default: 'sub-account' }, done: () => t('messaging.email.subAccountDefaultSet'), refresh: READS })}>
+                      {t('messaging.email.makeSubAccount')}
+                    </Button>
+                  )}
+                  <Button
+                    size="icon-sm"
+                    variant="ghost"
+                    aria-label={t('messaging.email.removeSender')}
+                    disabled={readOnly}
+                    onClick={() => void change({ tool: 'email-senders.delete', input: { id: s.id }, done: () => t('messaging.email.senderRemoved', { address: s.address }), refresh: READS })}
+                  >
+                    <Icon icon={Trash2} size="sm" />
+                  </Button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </SettingsCard>
+  );
+}
+
+function TrackingCard() {
+  const { t, format } = useApp();
+  const read = useTracking();
+  const rules = read.data ? rulesOf(read.data) : 0;
+  return (
+    <SettingsCard
+      title={t('messaging.emailTracking.title')}
+      description={t('messaging.emailTracking.description')}
+      data-testid="email-tracking"
+    >
+      <SettingsCardBody>
+        {read.error ? (
+          <div className="sm:col-span-2">
+            <ReadError error={read.error} onRetry={() => void read.refresh()} />
+          </div>
+        ) : null}
+        {read.data ? (
+          <>
+            <TrackingToggle read={read.data} field="opens" label={t('messaging.emailTracking.opens')} hint={t('messaging.emailTracking.opensHint')} testId="tracking-opens" />
+            <TrackingToggle read={read.data} field="clicks" label={t('messaging.emailTracking.clicks')} hint={t('messaging.emailTracking.clicksHint')} testId="tracking-clicks" />
+            {rules > 0 ? <p className="text-small text-text-muted sm:col-span-2">{t('messaging.emailTracking.rules', { count: format.number(rules) })}</p> : null}
+          </>
+        ) : read.error ? null : (
+          <TrackingLoading rows={2} />
+        )}
+      </SettingsCardBody>
+    </SettingsCard>
+  );
+}
+
+function ReplyCard({ readOnly }: { readOnly: boolean }) {
+  const { t } = useApp();
+  const { change } = useSettingsChange();
+  const read = useToolQuery('email-reply-settings.get', {});
+  const [copyTo, setCopyTo] = useState('');
+  const [problem, setProblem] = useState<string | null>(null);
+  useEffect(() => setCopyTo(read.data?.forwardCopyTo ?? ''), [read.data?.forwardCopyTo]);
+  const settings = read.data;
+  const save = () =>
+    void change({
+      tool: 'email-reply-settings.update',
+      input: { forwardCopyTo: copyTo.trim() || null },
+      done: (r) => (r.forwardCopyTo ? t('messaging.email.copySet', { address: r.forwardCopyTo }) : t('messaging.email.copyCleared')),
+      refresh: ['email-reply-settings.get'],
+      onError: (error) => {
+        setProblem(error.message);
+        return true;
+      },
+    }).then((r) => (r.ok ? setProblem(null) : undefined));
+  return (
+    <SettingsCard
+      title={t('messaging.email.replies')}
+      description={t('messaging.email.repliesHint')}
+      data-testid="reply-settings"
+      footer={
+        settings ? (
+          <Button variant="primary" disabled={readOnly || copyTo.trim() === (settings.forwardCopyTo ?? '')} onClick={save} data-testid="reply-copy-save">
+            {t('records.save')}
+          </Button>
+        ) : null
+      }
+    >
+      <SettingsCardBody>
+        {read.error ? (
+          <div className="sm:col-span-2">
+            <ReadError error={read.error} onRetry={() => void read.refresh()} />
+          </div>
+        ) : null}
+        {!settings ? (
+          read.error ? null : <Skeleton className="h-control w-1/2" />
+        ) : (
+          <>
+            <SettingsField label={t('messaging.email.replyDomains')}>
+              <ul className="flex flex-col gap-1 text-small">
+                {settings.replyDomains.map((d) => (
+                  <li key={d.domainId}>
+                    <Mono className="text-mono-meta">{d.replyDomain}</Mono>
+                  </li>
+                ))}
+                <li className="flex items-center gap-2">
+                  <Mono className="text-mono-meta">{settings.neutralReplyDomain}</Mono>
+                  <Badge>{t('messaging.email.neutralDomain')}</Badge>
+                </li>
+              </ul>
+            </SettingsField>
+            <SettingsField label={t('messaging.email.copyTo')} htmlFor="reply-copy" error={problem}>
+              <Input id="reply-copy" type="email" value={copyTo} disabled={readOnly} placeholder={t('messaging.email.copyToPlaceholder')} onChange={(e) => setCopyTo(e.target.value)} data-testid="reply-copy" />
+            </SettingsField>
+          </>
+        )}
+      </SettingsCardBody>
+    </SettingsCard>
+  );
+}
+
+function Mailboxes() {
+  const { t } = useApp();
+  const { change } = useSettingsChange();
+  const list = useToolQuery('mailboxes.list', {});
+  const [keep, setKeep] = useState<'keep' | 'delete'>('keep');
+  const [imap, setImap] = useState(false);
+  const [gmailOpen, setGmailOpen] = useState(false);
+  const signIn = useMailboxSignIn();
+  const gmail = useToolQuery('mailboxes.sign-in-link', { provider: 'gmail' });
+  const outlook = useToolQuery('mailboxes.sign-in-link', { provider: 'outlook' });
+  const offered = [...(gmail.data?.available ? (['gmail'] as const) : []), ...(outlook.data?.available ? (['outlook'] as const) : [])];
+  const mailboxes = (list.data?.mailboxes ?? []).filter((m) => m.status !== 'disconnected');
+  const disclosure = useGoogleDisclosure();
+  const askGoogle = (go: () => void) => disclosure.ask('gmail', go);
+  const signInAgain = (provider: SignInProvider) => {
+    if (provider !== 'gmail') return signIn.start(provider);
+    setGmailOpen(true);
+    askGoogle(() => signIn.start('gmail', () => setGmailOpen(false)));
+  };
+  return (
+    <SettingsCard
+      title={t('messaging.email.mailboxes')}
+      description={t('messaging.email.mailboxesHint')}
+      data-testid="mailboxes"
+      aside={
+        <>
+          <Button size="sm" variant="secondary" disabled={signIn.waiting?.provider === 'outlook' && signIn.waiting.problem === null} onClick={() => setGmailOpen(true)} data-testid="mailbox-connect-gmail">
+            <Icon icon={Plus} size="sm" />
+            {t('messaging.email.connectProvider.gmail')}
+          </Button>
+          {offered.includes('outlook') ? (
+            <Button size="sm" variant="secondary" disabled={signIn.waiting !== null && signIn.waiting.problem === null && signIn.waiting.google === null} onClick={() => signIn.start('outlook')} data-testid="mailbox-connect-outlook">
+              <Icon icon={Plus} size="sm" />
+              {t('messaging.email.connectProvider.outlook')}
+            </Button>
+          ) : null}
+          <Button size="sm" variant="secondary" onClick={() => setImap(true)} data-testid="mailbox-connect-imap">
+            <Icon icon={Plus} size="sm" />
+            {t('messaging.email.connectImap')}
+          </Button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-3 px-6 py-4">
+        <GmailDialog open={gmailOpen} onOpenChange={setGmailOpen} link={gmail.data ? { available: gmail.data.available, clientId: gmail.data.clientId, googleAppName: gmail.data.googleAppName } : null} signIn={signIn} askGoogle={askGoogle} />
+        {disclosure.dialog}
+        {signIn.waiting && signIn.waiting.provider !== 'gmail' ? (
+          <Notice
+            tone={signIn.waiting.problem ? 'danger' : 'info'}
+            title={t('messaging.email.signingIn', { provider: t(`messaging.email.provider.${signIn.waiting.provider}` as MessageKey) })}
+            description={signIn.waiting.problem ?? t('messaging.email.signingInHint')}
+            action={
+              <Button size="sm" variant="ghost" onClick={signIn.cancel}>
+                {t('records.cancel')}
+              </Button>
+            }
+          />
+        ) : null}
+        <ImapDialog open={imap} onOpenChange={setImap} />
+        {list.error ? <ReadError error={list.error} onRetry={() => void list.refresh()} /> : null}
+        {!list.data ? (
+          list.error ? null : <Skeleton className="h-control w-1/2" />
+        ) : mailboxes.length === 0 ? (
+          <EmptyState className="py-6" icon={Inbox} title={t('messaging.email.noMailboxes')} />
+        ) : (
+          <>
+            <ul className="flex flex-col divide-y divide-border rounded-md border border-border">
+              {mailboxes.map((m) => (
+                <li key={m.id} className="flex flex-wrap items-center gap-2 px-3 py-2">
+                  <Mono>{m.address}</Mono>
+                  <Badge>{t(`messaging.email.provider.${m.provider}` as MessageKey)}</Badge>
+                  {m.status === 'connected' ? <SyncStatus id={m.id} /> : <Badge tone="warning">{t(`messaging.email.mailbox.${m.status}` as MessageKey)}</Badge>}
+                  {m.status === 'needs-reconnect' && m.provider !== 'imap' && offered.includes(m.provider) ? (
+                    <Button size="sm" variant="secondary" onClick={() => signInAgain(m.provider as SignInProvider)}>
+                      {t('messaging.email.signInAgain')}
+                    </Button>
+                  ) : null}
+                  <Button
+                    size="sm"
+                    variant="danger"
+                    className="ms-auto"
+                    onClick={() => void change({ tool: 'mailboxes.disconnect', input: { id: m.id, syncedMail: keep }, done: () => t('messaging.email.mailboxDisconnected', { address: m.address }), refresh: ['mailboxes.list'], manage: false })}
+                  >
+                    <Icon icon={Unplug} size="sm" />
+                    {t('messaging.channels.disconnect')}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <span className="text-body-medium text-text">{t('messaging.email.onDisconnect')}</span>
+              <Select value={keep} onValueChange={(v) => setKeep(v as 'keep' | 'delete')}>
+                <SelectTrigger aria-label={t('messaging.email.onDisconnect')} className="w-full sm:w-64">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="keep">{t('messaging.email.keepMail')}</SelectItem>
+                  <SelectItem value="delete">{t('messaging.email.deleteMail')}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </>
+        )}
+      </div>
+    </SettingsCard>
+  );
+}
+
+export function EmailSection() {
+  const { t } = useApp();
+  const { refused } = useSettingsAccess();
+  const list = useToolQuery('email-domains.list', {});
+  const [adding, setAdding] = useState(false);
+  const [senderFor, setSenderFor] = useState<Domain | null>(null);
+  const readOnly = refused !== null;
+  const domains = list.data?.domains ?? [];
+  return (
+    <SettingsSection data-testid="settings-email">
+      <SectionHeader
+        title={t('settings.section.email')}
+        description={t('settings.section.email.description')}
+        actions={
+          <Button variant="primary" disabled={readOnly} onClick={() => setAdding(true)} data-testid="domain-add">
+            <Icon icon={Plus} size="sm" />
+            {t('messaging.email.addDomain')}
+          </Button>
+        }
+      />
+      <ReadOnlyNotice />
+      {list.error ? <ReadError error={list.error} onRetry={() => void list.refresh()} /> : null}
+      {list.loading ? (
+        <Skeleton className="h-24 w-full" />
+      ) : list.error ? null : domains.length === 0 ? (
+        <SettingsCard title={t('messaging.email.domains')}>
+          <EmptyState icon={Globe} title={t('messaging.email.noDomains')} description={t('messaging.email.noDomainsDescription')} />
+        </SettingsCard>
+      ) : (
+        domains.map((d) => <DomainCard key={d.id} domain={d} readOnly={readOnly} onAddSender={() => setSenderFor(d)} />)
+      )}
+      <SettingsColumns>
+        <IfMay tool="settings.get">
+          <TrackingCard />
+        </IfMay>
+        <IfMay tool="email-reply-settings.get">
+          <ReplyCard readOnly={readOnly} />
+        </IfMay>
+      </SettingsColumns>
+      <IfMay tool="mailboxes.list">
+        <Mailboxes />
+      </IfMay>
+      <AddDomainDialog open={adding} onOpenChange={setAdding} />
+      {senderFor ? <AddSenderDialog key={senderFor.id} domain={senderFor} onClose={() => setSenderFor(null)} /> : null}
+    </SettingsSection>
+  );
+}

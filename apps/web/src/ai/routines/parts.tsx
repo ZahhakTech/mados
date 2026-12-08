@@ -1,0 +1,104 @@
+// Copyright (c) 2026 Hachly Limited and contributors
+// SPDX-License-Identifier: AGPL-3.0-only
+// Additional terms: see LICENSE-EXCEPTION.md and NOTICE
+
+import { Badge, Input, Mono, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@mados/ui';
+import { addDays, instantAt, type LocalDate } from '@mados/shared/local-time';
+import { useMemo, useState } from 'react';
+import { useToolQuery } from '../../api/api-context.tsx';
+import type { ToolInput } from '../../api/tools.generated.ts';
+import { TOOL_TITLES } from '../../api/reads.generated.ts';
+import { useApp } from '../../app-context.tsx';
+import type { MessageKey } from '../../i18n/translator.ts';
+import { useMoney, type Money } from '../../money/common.tsx';
+import { MoneyInput } from '../../shared/money-input.tsx';
+import { CheckList, Field } from '../common.tsx';
+import type { GrantStatus, SendLimit } from '../types.ts';
+
+export function useCurrency(): string {
+  const wallet = useToolQuery('wallet.get', {});
+  return wallet.data?.subAccountWallet?.available.currency ?? wallet.data?.account?.balance.currency ?? 'USD';
+}
+
+export interface GrantDraft {
+  tools: string[];
+  cap: number | null;
+  expiresOn: string;
+  sendLimit: SendLimit;
+}
+
+export function grantInput(draft: GrantDraft, currency: string, timeZone: string): ToolInput<'routines.create'>['grant'] {
+  return {
+    tools: draft.tools,
+    ...(draft.cap !== null ? { spendingCap: { amountMicros: draft.cap, currency } } : {}),
+    ...(draft.expiresOn ? { expiresAt: endOfDay(draft.expiresOn, timeZone) } : {}),
+    sendLimit: draft.sendLimit,
+  };
+}
+
+function endOfDay(day: string, timeZone: string): string {
+  return new Date(instantAt(addDays(day as LocalDate, 1), '00:00', timeZone)).toISOString();
+}
+
+const ALL_TOOLS = Object.entries(TOOL_TITLES).map(([name, title]) => ({ name, title }));
+
+export function ToolPicker({ value, onChange, error }: { value: readonly string[]; onChange: (next: string[]) => void; error: string | null }) {
+  const { t } = useApp();
+  const [q, setQ] = useState('');
+  const found = useMemo(() => {
+    const needle = q.trim().toLocaleLowerCase();
+    if (!needle) return [];
+    return ALL_TOOLS.filter((x) => !value.includes(x.name) && (x.title.toLocaleLowerCase().includes(needle) || x.name.includes(needle))).slice(0, 30);
+  }, [q, value]);
+  const picked = value.map((name) => ({ id: name, label: TOOL_TITLES[name] ?? name, hint: <Mono className="text-mono-small">{name}</Mono> }));
+  return (
+    <Field label={t('ai.grant.tools')} hint={t('ai.grant.toolsHint')} error={error}>
+      <CheckList idPrefix="grant-tool" value={value} onChange={onChange} options={picked} empty={t('ai.grant.noTools')} />
+      <Input aria-label={t('ai.grant.findTools')} placeholder={t('ai.grant.findTools')} value={q} onChange={(e) => setQ(e.target.value)} data-testid="grant-tool-search" />
+      {found.length ? (
+        <CheckList idPrefix="grant-found" value={[]} onChange={(next) => onChange([...value, ...next])} options={found.map((x) => ({ id: x.name, label: x.title, hint: <Mono className="text-mono-small">{x.name}</Mono> }))} />
+      ) : null}
+    </Field>
+  );
+}
+
+const GRANT_TONE: Record<GrantStatus, 'success' | 'warning' | 'danger'> = { active: 'success', expired: 'warning', revoked: 'danger', ended: 'danger' };
+
+export function GrantStatusBadge({ status }: { status: GrantStatus }) {
+  const { t } = useApp();
+  return <Badge tone={GRANT_TONE[status]}>{t(`ai.grant.status.${status}` as MessageKey)}</Badge>;
+}
+
+export function GrantFields({ draft, onChange, currency, problem }: { draft: GrantDraft; onChange: (next: GrantDraft) => void; currency: string; problem: (path: string) => string | null }) {
+  const { t } = useApp();
+  return (
+    <div className="grid gap-3 sm:grid-cols-3">
+      <Field label={t('ai.grant.cap')} htmlFor="grant-cap" hint={t('ai.grant.capHint')} error={problem('grant.spendingCap')}>
+        <MoneyInput id="grant-cap" value={draft.cap} currency={currency} onChange={(cap) => onChange({ ...draft, cap })} />
+      </Field>
+      <Field label={t('ai.grant.expires')} htmlFor="grant-expires" hint={t('ai.grant.expiresHint')} error={problem('grant.expiresAt')}>
+        <Input id="grant-expires" type="date" className="font-mono text-mono" value={draft.expiresOn} onChange={(e) => onChange({ ...draft, expiresOn: e.target.value })} />
+      </Field>
+      <Field label={t('ai.grant.sendLimit')} htmlFor="grant-send-limit" hint={t(`ai.grant.sendLimit.${draft.sendLimit}.hint` as MessageKey)}>
+        <Select value={draft.sendLimit} onValueChange={(sendLimit) => onChange({ ...draft, sendLimit: sendLimit as SendLimit })}>
+          <SelectTrigger id="grant-send-limit">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {(['inherit', 'on', 'off'] as const).map((s) => (
+              <SelectItem key={s} value={s}>
+                {t(`ai.grant.sendLimit.${s}` as MessageKey)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </Field>
+    </div>
+  );
+}
+
+export function SpentLine({ spent, cap }: { spent: Money; cap: Money | null }) {
+  const { t } = useApp();
+  const money = useMoney();
+  return <Mono className="text-mono-money">{cap ? t('ai.spentOfCap', { spent: money(spent), cap: money(cap) }) : t('ai.spentNoCap', { spent: money(spent) })}</Mono>;
+}

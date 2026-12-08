@@ -1,0 +1,418 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794550000000,
+      "tag": "0001_reviews",
+      "breakpoints": false
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794560000000,
+      "tag": "0002_review_requests",
+      "breakpoints": false
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794570000000,
+      "tag": "0003_campaigns",
+      "breakpoints": false
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794580000000,
+      "tag": "0004_campaign_approvals",
+      "breakpoints": false
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794590000000,
+      "tag": "0005_campaign_templates",
+      "breakpoints": false
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794600000000,
+      "tag": "0006_social_invites",
+      "breakpoints": false
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794610000000,
+      "tag": "0007_social_queues",
+      "breakpoints": false
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794620000000,
+      "tag": "0008_social_feeds",
+      "breakpoints": false
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1794630000000,
+      "tag": "0009_social_competitors",
+      "breakpoints": false
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1794640000000,
+      "tag": "0010_review_widgets",
+      "breakpoints": false
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794650000000,
+      "tag": "0011_post_senders",
+      "breakpoints": false
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1794660000000,
+      "tag": "0012_widget_hand_reviews",
+      "breakpoints": false
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1794670000000,
+      "tag": "0013_email_campaign_sends",
+      "breakpoints": false
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1794680000000,
+      "tag": "0014_business_profiles",
+      "breakpoints": false
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1794690000000,
+      "tag": "0015_reputation_competitors",
+      "breakpoints": false
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1794700000000,
+      "tag": "0016_video_testimonials",
+      "breakpoints": false
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1794710000000,
+      "tag": "0017_invite_revocations_journaled",
+      "breakpoints": false
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1794720000000,
+      "tag": "0018_testimonial_link_secret",
+      "breakpoints": false
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1794730000000,
+      "tag": "0019_email_ab_tests",
+      "breakpoints": false
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1794740000000,
+      "tag": "0020_ads",
+      "breakpoints": false
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1794750000000,
+      "tag": "0021_email_rss",
+      "breakpoints": false
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1794770000000,
+      "tag": "0023_widget_summary",
+      "breakpoints": false
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1794780000000,
+      "tag": "0024_social_grants",
+      "breakpoints": false
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1794790000000,
+      "tag": "0025_review_feedback",
+      "breakpoints": false
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1794800000000,
+      "tag": "0026_social_comments",
+      "breakpoints": false
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1794810000000,
+      "tag": "0027_ad_erasure",
+      "breakpoints": false
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1794820000000,
+      "tag": "0028_audience_sight",
+      "breakpoints": false
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1794830000000,
+      "tag": "0029_ad_claims",
+      "breakpoints": false
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1794840000000,
+      "tag": "0030_account_claims",
+      "breakpoints": false
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1794850000000,
+      "tag": "0031_ad_new_contacts",
+      "breakpoints": false
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1794860000000,
+      "tag": "0032_social_grant_person",
+      "breakpoints": false
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1794870000000,
+      "tag": "0033_ad_levels",
+      "breakpoints": false
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1794880000000,
+      "tag": "0034_ad_level_settings",
+      "breakpoints": false
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1794940000000,
+      "tag": "0040_video_collectors",
+      "breakpoints": false
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1794950000000,
+      "tag": "0041_review_widget_design",
+      "breakpoints": false
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1794960000000,
+      "tag": "0042_reputation_settings",
+      "breakpoints": false
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1794961000000,
+      "tag": "0043_reputation_plain_columns",
+      "breakpoints": false
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1794970000000,
+      "tag": "0035_ad_studio_settings",
+      "breakpoints": false
+    },
+    {
+      "when": 1794980000000,
+      "tag": "0044_review_request_site",
+      "breakpoints": false,
+      "idx": 38
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1794990000000,
+      "tag": "0045_email_campaign_folders",
+      "breakpoints": false
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1795000000000,
+      "tag": "0046_email_ab_test_paused",
+      "breakpoints": false
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1795010000000,
+      "tag": "0047_reputation_ai_agents",
+      "breakpoints": false
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1795020000000,
+      "tag": "0048_review_page_published",
+      "breakpoints": false
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1795020100000,
+      "tag": "0049_review_request_order",
+      "breakpoints": false
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1795020200000,
+      "tag": "0050_social_client_review",
+      "breakpoints": false
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1795020300000,
+      "tag": "0051_optional_approval_history",
+      "breakpoints": false
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1795020400000,
+      "tag": "0052_social_publish_receipts",
+      "breakpoints": false
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1795020500000,
+      "tag": "0053_ad_publish_intent",
+      "breakpoints": false
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1795020600000,
+      "tag": "0054_social_connected_through",
+      "breakpoints": false
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1795030600000,
+      "tag": "0055_ad_account_makes_ads",
+      "breakpoints": false
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1796083200000,
+      "tag": "0056_forget_network_data",
+      "breakpoints": false
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1796083300000,
+      "tag": "0057_forget_review_data",
+      "breakpoints": false
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1796083400000,
+      "tag": "0058_ad_account_levels_read_at",
+      "breakpoints": false
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1796083500000,
+      "tag": "0059_ad_campaign_negative_keywords",
+      "breakpoints": false
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1796083600000,
+      "tag": "0060_google_ad_bidding",
+      "breakpoints": false
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1796083700000,
+      "tag": "0061_google_ad_leads",
+      "breakpoints": false
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1796083800000,
+      "tag": "0062_google_lead_webhook",
+      "breakpoints": false
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1796220000000,
+      "tag": "0063_meta_lead_lookup",
+      "breakpoints": false
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1796251000000,
+      "tag": "0064_ad_conversion_reply",
+      "breakpoints": false
+    }
+  ]
+}

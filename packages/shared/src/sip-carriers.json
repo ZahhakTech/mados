@@ -1,0 +1,33 @@
+{
+  "about": "The SIP carriers a Sub-account may connect as its own (own-providers.connect, provider sip), and the addresses each sends its calls' signalling from, as the carrier documents them. Both the connect screen's carrier picker and our SIP service's firewall (infra/tofu/livekit.tf) read this list: a carrier is added here once, by us, never by a business. auth: password, the carrier signs each call with the username and password the business sets at both ends (the trunk takes only those, from these addresses); addresses, the carrier signs nothing, and its addresses alone know it.",
+  "carriers": [
+    {
+      "id": "zadarma",
+      "name": "Zadarma",
+      "auth": "addresses",
+      "signalling": ["185.45.152.216", "185.45.155.33", "185.45.152.164", "185.45.152.177", "185.45.152.200", "185.45.155.14", "185.45.155.16", "195.122.19.20", "195.122.19.29", "15.235.128.70", "31.31.222.201", "185.45.154.15"],
+      "source": "https://zadarma.com/en/support/instructions/twilio/ (its number forwarding servers sipurifr and sipuriny, and its PBX's pbxfr, pbxny, pbxlv, pbxsg, pbxal and pbxma)"
+    },
+    {
+      "id": "didww",
+      "name": "DIDWW",
+      "auth": "password",
+      "signalling": ["46.19.209.14", "46.19.210.14", "46.19.212.14", "46.19.213.14", "46.19.214.14", "46.19.215.14", "185.238.173.14"],
+      "source": "https://doc.didww.com/voice/inbound-trunks/sip-trunks/sip-connectivity-reference.html"
+    },
+    {
+      "id": "twilio-sip",
+      "name": "Twilio Elastic SIP Trunking",
+      "auth": "addresses",
+      "signalling": ["54.172.60.0/30", "54.244.51.0/30", "54.171.127.192/30", "35.156.191.128/30", "54.65.63.192/30", "54.169.127.128/30", "54.252.254.64/30", "177.71.206.192/30"],
+      "source": "https://www.twilio.com/docs/sip-trunking/ip-addresses (an Elastic SIP Trunk's origination to sip:<number>@<host>, which signs nothing)"
+    },
+    {
+      "id": "flynumber",
+      "name": "FlyNumber",
+      "auth": "addresses",
+      "signalling": ["138.197.42.26"],
+      "source": "https://www.flynumber.com/flynumber-ip-addresses"
+    }
+  ]
+}

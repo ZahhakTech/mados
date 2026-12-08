@@ -1,0 +1,139 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797000000000,
+      "tag": "0001_memberships",
+      "breakpoints": false
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797000100000,
+      "tag": "0002_communities",
+      "breakpoints": false
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797000200000,
+      "tag": "0003_member_subjects",
+      "breakpoints": false
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797000300000,
+      "tag": "0004_version_on_narrowing",
+      "breakpoints": false
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797000400000,
+      "tag": "0005_portal_files",
+      "breakpoints": false
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797000500000,
+      "tag": "0006_pause_notice",
+      "breakpoints": false
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797000600000,
+      "tag": "0007_sessions_ended",
+      "breakpoints": false
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797000700000,
+      "tag": "0008_sign_in_email",
+      "breakpoints": false
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797000800000,
+      "tag": "0009_member_removals_journaled",
+      "breakpoints": false
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797000900000,
+      "tag": "0010_join_approved_notice",
+      "breakpoints": false
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797001000000,
+      "tag": "0011_sign_in_attempts_in_the_tool_layer",
+      "breakpoints": false
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797001100000,
+      "tag": "0012_certificate_reminders",
+      "breakpoints": false
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797001200000,
+      "tag": "0013_live_recordings_kept_later",
+      "breakpoints": false
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797001300000,
+      "tag": "0014_event_emails",
+      "breakpoints": false
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797001400000,
+      "tag": "0015_offer_joins_give_nothing",
+      "breakpoints": false
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797001500000,
+      "tag": "0016_purchase_keys",
+      "breakpoints": false
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797087900000,
+      "tag": "0017_portal_domain_members",
+      "breakpoints": false
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797088000000,
+      "tag": "0018_lesson_starts",
+      "breakpoints": false
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797088100000,
+      "tag": "0019_invited_email",
+      "breakpoints": false
+    }
+  ]
+}

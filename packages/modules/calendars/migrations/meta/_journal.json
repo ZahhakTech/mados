@@ -1,0 +1,209 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794528000000,
+      "tag": "0001_calendars",
+      "breakpoints": false
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794614400000,
+      "tag": "0002_users_busy_across_sub_accounts",
+      "breakpoints": false
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794624400000,
+      "tag": "0003_move_rules",
+      "breakpoints": false
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794634400000,
+      "tag": "0004_payment_paid_reserved",
+      "breakpoints": false
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796200000000,
+      "tag": "0005_booking_created_reserved",
+      "breakpoints": false
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796200100000,
+      "tag": "0006_agents_book",
+      "breakpoints": false
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796200200000,
+      "tag": "0007_members_book",
+      "breakpoints": false
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796200300000,
+      "tag": "0008_imported_bookings",
+      "breakpoints": false
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796300100000,
+      "tag": "0009_outside_work_claims",
+      "breakpoints": false
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796300200000,
+      "tag": "0010_deleted_sub_accounts_hold_no_time",
+      "breakpoints": false
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796300300000,
+      "tag": "0011_busy_elsewhere_asks_the_shared_way",
+      "breakpoints": false
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796300400000,
+      "tag": "0012_clashes_read_again_elsewhere",
+      "breakpoints": false
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796300500000,
+      "tag": "0013_clashes_read_again_always",
+      "breakpoints": false
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796300600000,
+      "tag": "0014_restore_tells_who_was_told",
+      "breakpoints": false
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796300700000,
+      "tag": "0015_clash_rereads_in_id_order",
+      "breakpoints": false
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796300760000,
+      "tag": "0016_bookings_made_by_agent",
+      "breakpoints": false
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796300820000,
+      "tag": "0017_made_by_agent_text",
+      "breakpoints": false
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796300880000,
+      "tag": "0018_booking_source",
+      "breakpoints": false
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796300940000,
+      "tag": "0019_booking_title",
+      "breakpoints": false
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796301000000,
+      "tag": "0020_custom_booking_links",
+      "breakpoints": false
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796301060000,
+      "tag": "0021_blocks_hold_time_elsewhere",
+      "breakpoints": false
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796311060000,
+      "tag": "0022_occurrence_facts",
+      "breakpoints": false
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796321060000,
+      "tag": "0023_booking_notices",
+      "breakpoints": false
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796331060000,
+      "tag": "0024_outside_events_per_occurrence",
+      "breakpoints": false
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796341060000,
+      "tag": "0025_trashed_bookings_hold_no_time",
+      "breakpoints": false
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796351060000,
+      "tag": "0026_erased_bookings",
+      "breakpoints": false
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796361060000,
+      "tag": "0027_booked_as",
+      "breakpoints": false
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796361120000,
+      "tag": "0028_booking_link_lasts_its_booking",
+      "breakpoints": false
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796361180000,
+      "tag": "0029_outside_copy_home",
+      "breakpoints": false
+    }
+  ]
+}

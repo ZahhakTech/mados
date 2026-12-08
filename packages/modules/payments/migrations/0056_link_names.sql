@@ -1,0 +1,5 @@
+-- Copyright (c) 2026 Hachly Limited and contributors
+-- SPDX-License-Identifier: AGPL-3.0-only
+-- Additional terms: see LICENSE-EXCEPTION.md and NOTICE
+
+ALTER TABLE payments.links ADD COLUMN name text CHECK (name IS NULL OR length(name) BETWEEN 1 AND 200);

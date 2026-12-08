@@ -1,0 +1,64 @@
+diff --git a/dist/realtime/realtime_model.d.ts b/dist/realtime/realtime_model.d.ts
+index 26ed295998a7d10e6110e17b671e11c039f110ed..a784ecf0335649f7e4e0f8733b3d45a1a19206b3 100644
+--- a/dist/realtime/realtime_model.d.ts
++++ b/dist/realtime/realtime_model.d.ts
+@@ -46,6 +46,7 @@ export interface RealtimeModelOptions {
+     configsForTools?: PhonicToolConfig[];
+     /** @deprecated Use `configsForTools` with `forbid_speech_after_tool_call` per tool instead. */
+     forbidSpeechAfterToolCall?: string[];
++    extraConfig?: Record<string, unknown>;
+     onConversationCreated?: (conversationId: string) => void;
+     /** Set by `updateInstructions` via `voice.Agent` rather than the RealtimeModel constructor */
+     instructions?: string;
+@@ -254,6 +255,7 @@ export declare class RealtimeModel extends llm.RealtimeModel {
+          * `forbid_speech_after_tool_call: true` (an explicit `configsForTools` entry wins).
+          */
+         forbidSpeechAfterToolCall?: string[];
++    extraConfig?: Record<string, unknown>;
+         /**
+          * Called with the Phonic conversation ID once the conversation is created
+          */
+diff --git a/dist/realtime/realtime_model.js b/dist/realtime/realtime_model.js
+index 3056c9c98cf3703c3fbc2a9b09b057cd6eab9dd7..827005db57042aa6ae30df732ad0bfa123351019 100644
+--- a/dist/realtime/realtime_model.js
++++ b/dist/realtime/realtime_model.js
+@@ -11,8 +11,8 @@ import {
+ } from "@livekit/agents";
+ import { AudioFrame, AudioResampler } from "@livekit/rtc-node";
+ import { PhonicClient } from "phonic";
+-const PHONIC_INPUT_SAMPLE_RATE = 24e3;
+-const PHONIC_OUTPUT_SAMPLE_RATE = 24e3;
++const PHONIC_INPUT_SAMPLE_RATE = 8e3;
++const PHONIC_OUTPUT_SAMPLE_RATE = 8e3;
+ const PHONIC_NUM_CHANNELS = 1;
+ const PHONIC_INPUT_FRAME_MS = 20;
+ const DEFAULT_MODEL = "merritt";
+@@ -116,6 +116,7 @@ class RealtimeModel extends llm.RealtimeModel {
+       configsForTools: options.configsForTools,
+       forbidSpeechAfterToolCall: options.forbidSpeechAfterToolCall,
+       onConversationCreated: options.onConversationCreated,
++      extraConfig: options.extraConfig,
+       connOptions: options.connOptions ?? DEFAULT_API_CONNECT_OPTIONS,
+       model: options.model ?? DEFAULT_MODEL,
+       baseUrl: options.baseUrl
+@@ -823,8 +824,8 @@ ${userTextInstruction}` : userTextInstruction;
+       generate_welcome_message: this.options.generateWelcomeMessage,
+       system_prompt: systemPrompt,
+       voice_id: this.options.voice,
+-      input_format: "pcm_24000",
+-      output_format: "pcm_24000",
++      input_format: "pcm_8000",
++      output_format: "pcm_8000",
+       ...this.options.defaultLanguage !== void 0 && {
+         default_language: this.options.defaultLanguage
+       },
+@@ -862,7 +863,8 @@ ${userTextInstruction}` : userTextInstruction;
+       configuration_endpoint: this.options.configurationEndpoint,
+       additional_params: this.options.additionalParams,
+       external_id: this.options.externalId,
+-      stream_ahead_of_real_time: true
++      stream_ahead_of_real_time: true,
++      ...this.options.extraConfig
+     };
+   }
+   buildTurnHistory(chatCtx) {
