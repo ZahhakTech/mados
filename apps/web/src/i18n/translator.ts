@@ -32,9 +32,20 @@ import esAi from '../locales/es/ai.json' with { type: 'json' };
 import esMarketing from '../locales/es/marketing.json' with { type: 'json' };
 import esPortal from '../locales/es/portal.json' with { type: 'json' };
 import esSites from '../locales/es/sites.json' with { type: 'json' };
+import trAccount from '../locales/tr/account.json' with { type: 'json' };
+import trAutomation from '../locales/tr/automation.json' with { type: 'json' };
+import trCore from '../locales/tr/core.json' with { type: 'json' };
+import trCrm from '../locales/tr/crm.json' with { type: 'json' };
+import trMessaging from '../locales/tr/messaging.json' with { type: 'json' };
+import trMoney from '../locales/tr/money.json' with { type: 'json' };
+import trAi from '../locales/tr/ai.json' with { type: 'json' };
+import trMarketing from '../locales/tr/marketing.json' with { type: 'json' };
+import trPortal from '../locales/tr/portal.json' with { type: 'json' };
+import trSites from '../locales/tr/sites.json' with { type: 'json' };
 
 const en = { ...enCore, ...enAccount, ...enCrm, ...enMessaging, ...enAutomation, ...enMoney, ...enSites, ...enPortal, ...enMarketing, ...enAi };
 const es: Messages = { ...esCore, ...esAccount, ...esCrm, ...esMessaging, ...esAutomation, ...esMoney, ...esSites, ...esPortal, ...esMarketing, ...esAi };
+const tr: Messages = { ...trCore, ...trAccount, ...trCrm, ...trMessaging, ...trAutomation, ...trMoney, ...trSites, ...trPortal, ...trMarketing, ...trAi };
 const ar: Messages = { ...arCore, ...arAccount, ...arCrm, ...arMessaging, ...arAutomation, ...arMoney, ...arSites, ...arPortal, ...arMarketing, ...arAi };
 
 export type MessageKey = keyof typeof en;
@@ -42,7 +53,7 @@ export type Messages = Partial<Record<MessageKey, string>>;
 export type Params = Record<string, string | number>;
 export type Translate = (key: MessageKey, params?: Params) => string;
 
-export const catalogs = { en, es, ar } satisfies Record<string, Messages>;
+export const catalogs = { en, es, ar, tr } satisfies Record<string, Messages>;
 export type Locale = keyof typeof catalogs;
 export const locales = Object.keys(catalogs) as Locale[];
 export const SOURCE_LOCALE: Locale = 'en';
