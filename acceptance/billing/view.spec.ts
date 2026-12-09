@@ -81,7 +81,7 @@ export default {
         { id: STUDIO, price: 59_000_000, launch: 19_000_000, limit: 4, trial: 14, limits: none },
         { id: AGENCY, price: 299_000_000, launch: 99_000_000, limit: null, trial: 60, limits: none },
       ],
-      'Free for 1 Sub-account (1,000 Contacts, 5 active workflows, 1 Site, 1 Calendar) with no trial, Studio at 59 USD (19 USD at its founding price) for up to 4 and Agency at 299 USD (99 USD at its founding price) for any number, Studio with a 14-day trial and Agency with a 60-day one (the founding pilot), and no Plan not on offer',
+      'Free for 1 Sub-account (1,000 Contacts, 5 active workflows, 1 Site, 1 Calendar) with no trial, Studio at 59 USD (19 USD at its founding price) for up to 4 and Agency at 299 USD (99 USD at its founding price) for any number, Studio with a 14-day trial and Agency with a 60-day one, and no Plan not on offer',
     );
   },
 } satisfies Bindings;

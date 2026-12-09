@@ -41,7 +41,7 @@ These terms are the agreement between Hachly Limited and the business that opens
 3.3. **Founding prices, trials and early access.**
 
 - **Founding prices.** Where an Account takes a founding place on a paid Plan, that lower rate lasts while the Account stays continuously on that Plan. Ending the Plan, moving to Free, or changing to a different Plan ends the founding rate (moving up to a higher Plan takes that Plan's current price).
-- **Trials and pilot offers.** Free trials, pilot periods and early-access offers are limited to one per business. Do not open multiple Accounts to run back-to-back trials. Unless cancelled before a trial or pilot period ends, paid billing starts on the stated terms.
+- **Trials and introductory offers.** Free trials and early-access offers are limited to one per business. Do not open multiple Accounts to run back-to-back trials. Unless cancelled before a trial ends, paid billing starts on the stated terms.
 - **Early-access features.** Features labelled beta, preview or early access are provided as they are, may change or be withdrawn at any time, and carry no availability commitments.
 
 3.4. **Taxes.** Prices exclude VAT and other sales taxes unless the pricing page says otherwise. You pay any tax that applies. If you provide a valid VAT or tax registration number, we may rely on it and apply reverse-charge rules where the law allows.

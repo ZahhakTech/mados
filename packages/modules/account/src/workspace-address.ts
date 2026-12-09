@@ -6,7 +6,7 @@ import { invalid } from '@mados/record-core';
 import { neutralPortalHost } from '@mados/shared';
 import type { Pool } from 'pg';
 
-const platformLabels = new Set('www app admin api auth id login signup support help status origin domains staging stg pilot mail smtp imap pop webmail mx bounces bounce replies reply inbound outbound send email autodiscover autoconfig mta-sts sites pages preview editor scripts files pay link hooks images media live rtc forms portal cdn static assets'.split(' '));
+const platformLabels = new Set('www app admin api auth id login signup support help status origin domains staging stg pilot mcp mail smtp imap pop webmail mx bounces bounce replies reply inbound outbound send email autodiscover autoconfig mta-sts sites pages preview editor scripts files pay link hooks images media live rtc forms portal cdn static assets'.split(' '));
 
 export function workspaceAddresses(pool: Pool, domain: string, serviceHosts: readonly string[] = [], routesToAgency?: (host: string) => Promise<boolean>) {
   const reserved = new Set(platformLabels);

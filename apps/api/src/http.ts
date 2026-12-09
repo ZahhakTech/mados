@@ -122,6 +122,11 @@ export function peerAddressOf(request: Request): string | undefined {
   return PEERS.get(request);
 }
 
+export function carryPeer(from: Request, to: Request): void {
+  const peer = PEERS.get(from);
+  if (peer !== undefined) PEERS.set(to, peer);
+}
+
 class BadRequest extends Error {
   readonly status = 400;
 }
@@ -144,6 +149,7 @@ function requestUrl(target: string | undefined, host: string | undefined): URL {
 
 export interface HttpOptions {
   turnstileSignupHosts?: readonly string[];
+  mcpHost?: string | null;
   port: number;
   role: string;
   version: string;
@@ -271,7 +277,8 @@ export function startHttp(options: HttpOptions): Promise<Server> {
           if (Array.isArray(value)) for (const item of value) headers.append(key, item);
           else if (value !== undefined) headers.set(key, value);
         }
-        const browsing = (method === 'GET' || method === 'HEAD') && !url.pathname.startsWith('/api/') && !signInPath(url.pathname);
+        const onMcpHost = options.mcpHost != null && url.hostname.toLowerCase() === options.mcpHost && (url.port === '' || url.port === '443');
+        const browsing = !onMcpHost && (method === 'GET' || method === 'HEAD') && !url.pathname.startsWith('/api/') && !signInPath(url.pathname);
         const webHere = async (host: string): Promise<boolean> => (options.webHost === undefined ? true : await options.webHost(host).catch(() => false));
         const accept = (message.headers.accept ?? '').trim();
         const signupDocument = /^\/sign-up\/?$/.test(url.pathname);
@@ -305,7 +312,8 @@ export function startHttp(options: HttpOptions): Promise<Server> {
             }
           }
         }
-        if (url.pathname === '/api' || url.pathname.startsWith('/api/')) url.pathname = url.pathname.slice(4) || '/';
+        if (onMcpHost) url.port = '';
+        else if (url.pathname === '/api' || url.pathname.startsWith('/api/')) url.pathname = url.pathname.slice(4) || '/';
         const body = method === 'GET' || method === 'HEAD' ? undefined : await readBody(message);
         const request = new Request(url, { method, headers, ...(body === undefined ? {} : { body: new Uint8Array(body) }) });
         if (message.socket.remoteAddress !== undefined) PEERS.set(request, message.socket.remoteAddress);

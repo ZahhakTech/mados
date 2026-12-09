@@ -46,6 +46,14 @@ export interface Grant {
 
 export interface GrantLookup {
   find(query: { accountId: string; brandId: string; userId: string; clientId: string }): Promise<Grant | null>;
+  byId?(query: { accountId: string; brandId: string; userId: string; grantId: string }): Promise<Grant | null>;
+}
+
+export const FRONT_ACCESS_PREFIX = 'mfa_';
+
+export interface FrontTokens {
+  via(request: Request): boolean;
+  find(token: string): Promise<{ host: string; accountId: string; brandId: string; userId: string; grantId: string; signedInAt: number } | null>;
 }
 
 export const CREDENTIAL_PREFIXES = ['psk_', 'psa_'] as const;
@@ -99,6 +107,7 @@ export interface AuthenticateOptions {
   sessionsFrom?: () => Promise<number | null>;
   provider: OidcProvider;
   grants?: GrantLookup;
+  front?: FrontTokens;
   credentials?: CredentialLookup;
   scoped?: ScopedCredentialLookup;
   members?: MemberLookup;
@@ -422,6 +431,30 @@ export function createAuthenticate(options: AuthenticateOptions): Authenticate {
     };
   }
 
+  async function asFront(brand: HostBrand, host: string, token: string): Promise<Authenticated> {
+    const found = options.front ? await options.front.find(token) : null;
+    if (found === null) return refuse('grant');
+    if (found.host !== host || found.accountId !== brand.accountId || found.brandId !== brand.brandId) return refuse('host');
+    const grant = options.grants?.byId ? await options.grants.byId({ ...brand, userId: found.userId, grantId: found.grantId }) : null;
+    if (grant === null) return refuse('grant');
+    const restoredFrom = options.sessionsFrom ? await options.sessionsFrom() : null;
+    if (restoredFrom !== null && found.signedInAt < restoredFrom) return refuse('restore');
+    const { permissionVersion, allowed, sessionsFrom } = await standing(brand, found.userId, null);
+    if (!allowed) return refuse('brand');
+    if (sessionsFrom !== null && found.signedInAt < sessionsFrom) return refuse('expired');
+    if (grant.subAccountId !== null && !(await standing(brand, found.userId, grant.subAccountId)).allowed) return refuse('brand');
+    return {
+      tenant: {
+        accountId: brand.accountId,
+        subAccountId: grant.subAccountId,
+        principal: { kind: 'connected-assistant', id: grant.id, onBehalfOf: found.userId },
+        permissionVersion,
+        brandId: brand.brandId,
+      },
+      surface: 'mcp',
+    };
+  }
+
   async function authenticate(request: Request): Promise<Authenticated> {
     const token = bearer(request);
     if (token === null) return refuse('no-token');
@@ -434,6 +467,11 @@ export function createAuthenticate(options: AuthenticateOptions): Authenticate {
     const path = routedPath(request.url);
     if (path === null) return refuse('path');
     const onMcp = path === mcpPath || path.startsWith(`${mcpPath}/`);
+    if (token.startsWith(FRONT_ACCESS_PREFIX)) {
+      if (!onMcp || options.front === undefined || !options.front.via(request)) return refuse('opaque');
+      if (host.kind !== 'app' || host.staff) return refuse('host');
+      return asFront(brand, origin.host, token);
+    }
     if (host.kind === 'portal') {
       if (onMcp) return refuse('host');
       return asMember(brand, origin.host, token, issuer, host.subAccountId);

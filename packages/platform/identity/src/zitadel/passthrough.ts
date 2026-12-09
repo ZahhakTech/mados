@@ -151,7 +151,8 @@ export function signInPassThrough(options: {
       if (!fresh || attempt >= 10 || answer.status !== 400 || !(await answer.clone().text()).includes('App.NotFound')) {
         const location = answer.headers.get('location');
         const authRequest = location === null || !URL.canParse(location, base.href) ? null : new URL(location, base).searchParams.get('authRequest');
-        await mcp.began({ id: signIn, host, clientId, redirectUri, authRequest });
+        const state = url.searchParams.get('state');
+        await mcp.began({ id: signIn, host, clientId, redirectUri, authRequest, state: state !== null && state.length <= 2000 ? state : null });
         return answer;
       }
       await new Promise((resolve) => setTimeout(resolve, 500));

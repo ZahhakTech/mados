@@ -28,34 +28,44 @@ interface GrantRow {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export interface GrantSeams {
-  lookup: { find(query: { accountId: string; brandId: string; userId: string; clientId: string }): Promise<{ id: string; subAccountId: string | null } | null> };
+  lookup: {
+    find(query: { accountId: string; brandId: string; userId: string; clientId: string }): Promise<{ id: string; subAccountId: string | null } | null>;
+    byId(query: { accountId: string; brandId: string; userId: string; grantId: string }): Promise<{ id: string; subAccountId: string | null } | null>;
+  };
   source: GrantSource & { spends: GrantSpends };
 }
 
 const drafts = (tool: AnyTool) => tool.actionClass === 'read' || /\.drafts?\b|\.draft\./.test(tool.name);
 
 export function createGrantSeams(options: { migrator: Pool; catalog?: () => readonly AnyTool[] }): GrantSeams {
+  async function liveGrant(accountId: string, brandId: string, userId: string, match: string, value: string): Promise<{ id: string; subAccountId: string | null } | null> {
+    const { rows } = await options.migrator.query<GrantRow & { here: string[] }>(
+      `SELECT o.id, o.data,
+              ARRAY(SELECT s FROM jsonb_array_elements_text(o.data->'subAccountIds') s
+                     JOIN sub_accounts sa ON sa.id = s::uuid WHERE sa.account_id = o.account_id AND sa.brand_id = $4) AS here
+         FROM platform_objects o
+        WHERE o.account_id = $1 AND o.kind = 'grant' AND o.user_id = $2 AND o.deleted_at IS NULL AND ${match}
+          AND o.data->>'status' = 'active' AND NOT o.data ? 'heldSince'
+          AND (o.data->>'accountScope' = 'true'
+               OR EXISTS (SELECT 1 FROM jsonb_array_elements_text(o.data->'subAccountIds') s
+                           JOIN sub_accounts sa ON sa.id = s::uuid WHERE sa.account_id = o.account_id AND sa.brand_id = $4))
+        ORDER BY o.created_at DESC LIMIT 1`,
+      [accountId, userId, value, brandId],
+    );
+    const grant = rows[0];
+    if (!grant) return null;
+    const one = grant.data.accountScope !== true && grant.here.length === 1 ? (grant.here[0] ?? null) : null;
+    return { id: grant.id, subAccountId: one };
+  }
   return {
     lookup: {
       async find(query) {
         if (!UUID.test(query.userId)) return null;
-        const { rows } = await options.migrator.query<GrantRow & { here: string[] }>(
-          `SELECT o.id, o.data,
-                  ARRAY(SELECT s FROM jsonb_array_elements_text(o.data->'subAccountIds') s
-                         JOIN sub_accounts sa ON sa.id = s::uuid WHERE sa.account_id = o.account_id AND sa.brand_id = $4) AS here
-             FROM platform_objects o
-            WHERE o.account_id = $1 AND o.kind = 'grant' AND o.user_id = $2 AND o.deleted_at IS NULL AND o.data->>'clientId' = $3
-              AND o.data->>'status' = 'active' AND NOT o.data ? 'heldSince'
-              AND (o.data->>'accountScope' = 'true'
-                   OR EXISTS (SELECT 1 FROM jsonb_array_elements_text(o.data->'subAccountIds') s
-                               JOIN sub_accounts sa ON sa.id = s::uuid WHERE sa.account_id = o.account_id AND sa.brand_id = $4))
-            ORDER BY o.created_at DESC LIMIT 1`,
-          [query.accountId, query.userId, query.clientId, query.brandId],
-        );
-        const grant = rows[0];
-        if (!grant) return null;
-        const one = grant.data.accountScope !== true && grant.here.length === 1 ? (grant.here[0] ?? null) : null;
-        return { id: grant.id, subAccountId: one };
+        return liveGrant(query.accountId, query.brandId, query.userId, "o.data->>'clientId' = $3", query.clientId);
+      },
+      async byId(query) {
+        if (!UUID.test(query.userId) || !UUID.test(query.grantId)) return null;
+        return liveGrant(query.accountId, query.brandId, query.userId, 'o.id = $3::uuid', query.grantId);
       },
     },
     source: {

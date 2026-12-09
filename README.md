@@ -42,6 +42,10 @@
 
 ## See it work
 
+<p align="center">
+  <a href="https://youtu.be/tb3e1K0lWlw"><img src=".github/readme/demo.png" alt="Watch the madOS demo on YouTube (81 seconds)" width="100%"></a>
+</p>
+
 <table>
   <tr>
     <td width="50%" valign="top">
@@ -121,7 +125,7 @@ Every action you can take in the app is also a tool that the REST API, the MCP s
 
 ### Connect your AI assistant
 
-Your MCP address is the address you open madOS at, followed by `/mcp`, such as `https://app.youragency.com/mcp`. Your assistant signs in with your madOS account, and you choose which client accounts, tools and spending it gets.
+Your MCP address is `https://mcp.mados.ai`. When you connect, enter your workspace address, sign in there, and choose which client accounts, tools and spending your assistant gets. A self-hosted install answers at its own address followed by `/mcp`, such as `https://app.youragency.com/mcp`.
 
 - **Claude:** Customize › Connectors › Add custom connector, then paste your MCP address.
 - **ChatGPT:** open [chatgpt.com/plugins](https://chatgpt.com/plugins), choose + › Add custom MCP server, paste your MCP address and pick OAuth.
@@ -130,9 +134,9 @@ Your MCP address is the address you open madOS at, followed by `/mcp`, such as `
 In a coding agent, add it with one line:
 
 ```sh
-claude mcp add --transport http mados https://app.youragency.com/mcp           # Claude Code
-codex mcp add mados --url https://app.youragency.com/mcp && codex mcp login mados   # Codex
-gemini mcp add --transport http mados https://app.youragency.com/mcp           # Gemini CLI
+claude mcp add --transport http mados https://mcp.mados.ai           # Claude Code
+codex mcp add mados --url https://mcp.mados.ai && codex mcp login mados   # Codex
+gemini mcp add --transport http mados https://mcp.mados.ai           # Gemini CLI
 ```
 
 <details>
@@ -141,13 +145,13 @@ gemini mcp add --transport http mados https://app.youragency.com/mcp           #
 `.cursor/mcp.json`:
 
 ```json
-{ "mcpServers": { "mados": { "url": "https://app.youragency.com/mcp" } } }
+{ "mcpServers": { "mados": { "url": "https://mcp.mados.ai" } } }
 ```
 
 `.vscode/mcp.json`:
 
 ```json
-{ "servers": { "mados": { "type": "http", "url": "https://app.youragency.com/mcp" } } }
+{ "servers": { "mados": { "type": "http", "url": "https://mcp.mados.ai" } } }
 ```
 
 </details>
@@ -155,7 +159,7 @@ gemini mcp add --transport http mados https://app.youragency.com/mcp           #
 Or just tell any agent that can install tools:
 
 ```text
-Add the madOS MCP server at https://app.youragency.com/mcp and sign me in.
+Add the madOS MCP server at https://mcp.mados.ai and sign me in.
 ```
 
 ## madOS Cloud or your own server

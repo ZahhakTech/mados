@@ -63,7 +63,7 @@
           "as": "Owner of Juniper",
           "given": "Juniper has not chosen a Plan",
           "when": "they list the Plans on offer",
-          "then": "each Plan shows its monthly price, the founding price Juniper would pay, its Sub-account limit, what a Sub-account may hold and its trial: the 0 USD Plan for 1 Sub-account holding 1,000 Contacts, 5 active workflows, one Site and one Calendar, with no trial; the 59 USD Plan (19 USD at its founding price) for up to 4 with a 14-day trial and the 299 USD Plan (99 USD at its founding price) for any number with a 60-day trial (the founding pilot); a Plan not on offer is not listed",
+          "then": "each Plan shows its monthly price, the founding price Juniper would pay, its Sub-account limit, what a Sub-account may hold and its trial: the 0 USD Plan for 1 Sub-account holding 1,000 Contacts, 5 active workflows, one Site and one Calendar, with no trial; the 59 USD Plan (19 USD at its founding price) for up to 4 with a 14-day trial and the 299 USD Plan (99 USD at its founding price) for any number with a 60-day trial; a Plan not on offer is not listed",
           "test": "acceptance/billing/view.spec.ts#billing.plan.view.ac6"
         }
       ]
@@ -166,7 +166,7 @@
           "as": "Owner of Harbor",
           "given": "Harbor has never had a Plan",
           "when": "they start the 299 USD Plan with a new card",
-          "then": "Harbor is on a trial ending in 60 days (the 299 USD Plan's founding pilot), the card shows by its last four digits, nothing is charged, and the Activity log names the Owner",
+          "then": "Harbor is on a trial ending in 60 days, the card shows by its last four digits, nothing is charged, and the Activity log names the Owner",
           "test": "acceptance/billing/trial.spec.ts#billing.trial.ac1"
         },
         {

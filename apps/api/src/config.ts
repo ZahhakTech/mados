@@ -18,6 +18,7 @@ export interface Config {
   key(purpose: string): Buffer;
   fileOrigin: string;
   appHosts: readonly string[];
+  mcpHost: string | null;
   hookBase: string;
   previewOrigin: string | undefined;
   sitesDomain: string | undefined;
@@ -54,6 +55,13 @@ function relayFrom(env: Record<string, string | undefined>): Config['relay'] {
 
 function list(value: string | undefined): string[] {
   return (value ?? '').split(',').map((s) => s.trim()).filter((s) => s !== '');
+}
+
+function mcpHost(env: NodeJS.ProcessEnv): string | null {
+  const value = env['MADOS_MCP_HOST']?.trim().toLowerCase() ?? '';
+  if (value === '') return null;
+  if (!/^(?=.{1,253}$)[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(value)) throw new Error(`MADOS_MCP_HOST: ${value} is not a host name`);
+  return value;
 }
 
 function neutralDomain(env: NodeJS.ProcessEnv, production: boolean): string | null {
@@ -152,6 +160,7 @@ export function readConfig(env: NodeJS.ProcessEnv, role: Role): Config {
     key: (purpose) => Buffer.from(hkdfSync('sha256', seed, Buffer.alloc(0), `mados:${purpose}`, 32)),
     fileOrigin,
     appHosts: list(env['MADOS_APP_HOSTS']),
+    mcpHost: mcpHost(env),
     hookBase: env['MADOS_HOOK_BASE'] ?? fileOrigin,
     previewOrigin: env['MADOS_PREVIEW_ORIGIN'],
     sitesDomain: env['MADOS_SITES_DOMAIN'],

@@ -11,7 +11,7 @@ import { zitadelInstances, type Instances } from './instances.ts';
 import { zitadelKeys } from './keys.ts';
 import { signInPassThrough, type AppAudit, type ReuseLine, type SignInPassThrough } from './passthrough.ts';
 import { zitadelMemberPasswords, zitadelPasswords, type OutsideRead, type ZitadelMemberPasswords, type ZitadelPasswordOptions, type ZitadelSignIn } from './passwords.ts';
-import { mcpClients } from './mcp-clients.ts';
+import { mcpClients, type McpClients } from './mcp-clients.ts';
 
 export interface ZitadelSignInService {
   client: ZitadelClient;
@@ -20,6 +20,7 @@ export interface ZitadelSignInService {
   passwords: ZitadelSignIn;
   members: ZitadelMemberPasswords;
   apps: ZitadelAppClients | null;
+  mcp: McpClients | null;
   passThrough: SignInPassThrough;
 }
 
@@ -94,7 +95,7 @@ export function zitadelSignIn(options: ZitadelOptions & { pool: Pool; outside?: 
     ...(options.onReuse ? { onReuse: options.onReuse } : {}),
     ...(options.sealKey === undefined ? {} : { chains: refreshChains({ pool, sealKey: options.sealKey, ...(options.now === undefined ? {} : { now: options.now }) }) }),
   });
-  return { client, keys: zitadelKeys(options.url), hosts, passwords, members, apps, passThrough };
+  return { client, keys: zitadelKeys(options.url), hosts, passwords, members, apps, mcp, passThrough };
 }
 
 export { INSTANCE_HOST_HEADER, PUBLIC_HOST_HEADER, STARTING_WAIT_MS, ZitadelError, instanceHost, startingRetry, zitadelClient, zitadelRead, type ZitadelClient, type ZitadelOptions } from './client.ts';
@@ -104,4 +105,5 @@ export { HANDLE_PREFIX, refreshChains, type RefreshChain, type RefreshChains } f
 export { SIGN_IN_PATHS, signInPassThrough, type AppAudit, type ReuseLine, type SignInPassThrough } from './passthrough.ts';
 export { zitadelAppClients, type AppClientLink, type AppClientSecrets, type ZitadelAppClients } from './apps.ts';
 export { MCP_CALLBACK_PATH, MCP_PATHS, MCP_REGISTER_PATH, mcpClients, mcpServerMetadata, redirectMatches, type McpClient, type McpClients } from './mcp-clients.ts';
+export { mcpFrontDoor, type FrontBinding, type McpFrontDoor } from './front-door.ts';
 export { LOCKOUT_MS, personId, zitadelMemberPasswords, zitadelPasswords, type HostPlace, type OutsideRead, type PortalPlace, type SocialClients, type ZitadelMemberPasswords, type ZitadelPasswordOptions, type ZitadelSignIn } from './passwords.ts';

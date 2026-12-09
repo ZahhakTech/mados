@@ -10,7 +10,7 @@ let h: Harness;
 beforeAll(async () => { h = await boot({ template: await acceptanceTemplate() }); }, 600_000);
 afterAll(async () => { await h?.close(); });
 
-it('the actual paid Plan choices still show their free trial: Studio 14 days, Agency 60 (the founding pilot)', async () => {
+it('the actual paid Plan choices still show their free trial: Studio 14 days, Agency 60', async () => {
   const page = await (await h.browser()).page({ as: 'Owner of Harbor', subAccount: null });
   await page.goto('/agency/settings/billing?plans=1');
   const choices = page.getByTestId('billing-plan-options');

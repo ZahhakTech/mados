@@ -956,7 +956,7 @@ export function surfaceTools(options: SurfaceOptions): AnyTool[] {
 
   type AuthRequestFor =
     | { kind: 'first-party'; clientId: string; redirectHost: string | null }
-    | { kind: 'mcp'; clientId: string; redirectHost: string | null; shown?: { clientId: string; name: string; redirectHost: string | null; domain: string | null } };
+    | { kind: 'mcp'; clientId: string; redirectHost: string | null; shown?: { clientId: string; name: string; redirectHost: string | null; domain: string | null }; frontRequest?: string };
   async function authRequestFor(host: string, accountId: string, authRequest: string): Promise<AuthRequestFor | null> {
     const waiting = options.passwords?.authRequest ? await options.passwords.authRequest(host, authRequest) : null;
     if (waiting === null) return null;
@@ -966,19 +966,40 @@ export function surfaceTools(options: SurfaceOptions): AnyTool[] {
     if (here !== undefined) return null;
     const elsewhere = await one(options.migrator as unknown as ClientBase, 'SELECT 1 FROM identity.clients WHERE account_id = $1 AND client_id = $2 LIMIT 1', [accountId, waiting.clientId]);
     if (elsewhere !== undefined) return null;
-    const brokered = await one<{ client_id: string; name: string; redirect_uris: string[]; registered: boolean }>(
+    const brokered = await one<{ client_id: string; name: string; redirect_uris: string[]; registered: boolean; front_client_id: string | null }>(
       options.migrator as unknown as ClientBase,
-      'SELECT client_id, name, redirect_uris, registered FROM identity.mcp_clients WHERE account_id = $1 AND host = $2 AND service_client_id = $3',
+      'SELECT client_id, name, redirect_uris, registered, front_client_id FROM identity.mcp_clients WHERE account_id = $1 AND host = $2 AND service_client_id = $3',
       [accountId, host, waiting.clientId],
     );
     const asked =
       brokered === undefined
         ? undefined
-        : await one<{ redirect_uri: string }>(options.migrator as unknown as ClientBase, 'SELECT redirect_uri FROM identity.mcp_sign_ins WHERE auth_request = $1 AND host = $2 AND client_id = $3', [
-            authRequest,
-            host,
-            brokered.client_id,
-          ]);
+        : await one<{ redirect_uri: string; client_state: string | null }>(
+            options.migrator as unknown as ClientBase,
+            'SELECT redirect_uri, client_state FROM identity.mcp_sign_ins WHERE auth_request = $1 AND host = $2 AND client_id = $3',
+            [authRequest, host, brokered.client_id],
+          );
+    if (brokered?.front_client_id != null) {
+      const front = await one<{ id: string; client_id: string; redirect_uri: string }>(
+        options.migrator as unknown as ClientBase,
+        `SELECT id, client_id, redirect_uri FROM identity.front_requests
+          WHERE id = $1 AND host = $2 AND account_id = $3 AND client_id = $4 AND grant_id IS NULL AND code_sha256 IS NULL AND created_at > now() - interval '30 minutes'`,
+        [asked?.client_state ?? '', host, accountId, brokered.front_client_id],
+      );
+      if (front === undefined) return null;
+      return {
+        kind: 'mcp',
+        clientId: waiting.clientId,
+        redirectHost,
+        shown: {
+          clientId: front.client_id,
+          name: brokered.name,
+          redirectHost: URL.canParse(front.redirect_uri) ? new URL(front.redirect_uri).host || null : null,
+          domain: URL.canParse(front.client_id) && front.client_id.startsWith('https://') ? new URL(front.client_id).host : null,
+        },
+        frontRequest: front.id,
+      };
+    }
     const first = asked?.redirect_uri ?? brokered?.redirect_uris[0];
     return {
       kind: 'mcp',
@@ -1280,6 +1301,14 @@ export function surfaceTools(options: SurfaceOptions): AnyTool[] {
         only === undefined ? {} : { subAccountId: only },
       );
       if (!made.ok) throw new ToolError(made.error);
+      if (waiting.frontRequest !== undefined) {
+        const { rowCount } = await options.migrator.query('UPDATE identity.front_requests SET user_id = $2, grant_id = $3 WHERE id = $1 AND grant_id IS NULL', [
+          waiting.frontRequest,
+          userId,
+          (made.data as { id: string }).id,
+        ]);
+        if (!rowCount) throw gone;
+      }
       const user = await one<{ email: string }>(options.migrator as unknown as ClientBase, 'SELECT email::text AS email FROM users WHERE account_id = $1 AND id = $2', [context.tenant.accountId, userId]);
       const finished = user === undefined ? null : await service.finishSignInVouched(host, authRequest, user.email);
       if (finished === null) throw gone;

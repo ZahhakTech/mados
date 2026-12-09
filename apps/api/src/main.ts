@@ -90,6 +90,7 @@ async function main(): Promise<void> {
       .flatMap((origin) => (origin !== undefined && URL.canParse(origin) ? [new URL(origin).hostname.toLowerCase()] : [])),
   );
   const server: Server = await startHttp({
+    mcpHost: config.mcpHost,
     turnstileSignupHosts: config.turnstile ? config.signupHosts : [],
     port: config.port,
     role,

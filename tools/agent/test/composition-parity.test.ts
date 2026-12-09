@@ -36,6 +36,7 @@ const PRODUCTION_ONLY: Readonly<Record<string, Readonly<Record<string, string>>>
   },
   createAuthenticate: {
     visitorSessionKey: "the configured key visitors' sessions are signed with, the same in every process; one harness process makes its own",
+    front: 'the one MCP address in front of every workspace, built only when MADOS_MCP_HOST names it; the harness answers each Brand on its own host',
     sessionsFrom: "after a restore whose recovery journal is not proven complete, staff sessions from before its window sign in again, read from recovery.sessions_from(); the harness restores no backup, and the restore drills prove it on a real one",
   },
 };

@@ -27,8 +27,8 @@ import { createMailSync } from '@mados/mail-sync';
 import { MAILBOX_CALLBACK_PATH, MAIL_PUSH_PATH, mailAppsFromEnv } from './mailboxes.ts';
 import { DEFAULT_SEND_TIMEOUT_MS, WorkflowVersions, chargeHoldGate, maintain, sendThrough, workflowAiStepSource, workflowSource, writeHoldsSource, type SendProvider } from '@mados/engine';
 import { createHelpdesk } from '@mados/helpdesk';
-import { MCP_PATHS, PROTECTED_RESOURCE_PATHS, SIGN_IN_PATHS, createAuthenticate, mcpServerMetadata, provisionBrandHost, edgePlace, protectedResourceMetadata, requestOrigin, zitadelKeys, zitadelSignIn, type CredentialLookup, type GrantLookup, type OidcProvider, type ProxyTrust, type ScopedCredentialLookup, type SocialClients } from '@mados/identity';
-import { peerAddressOf } from './http.ts';
+import { MCP_PATHS, PROTECTED_RESOURCE_PATHS, SIGN_IN_PATHS, createAuthenticate, mcpFrontDoor, mcpServerMetadata, provisionBrandHost, edgePlace, protectedResourceMetadata, requestOrigin, zitadelKeys, zitadelSignIn, type CredentialLookup, type GrantLookup, type OidcProvider, type ProxyTrust, type ScopedCredentialLookup, type SocialClients } from '@mados/identity';
+import { carryPeer, peerAddressOf } from './http.ts';
 import { NO_SLACK, SLACK_CALLBACK_PATH, SLACK_EVENTS_PATH, SLACK_HOSTS, SLACK_NETWORK, createIntegrations, slackAppFromEnv, slackHandshake, slackWebApi } from '@mados/integrations';
 import { centrifugoPublisher, liveFromEnv } from '@mados/live';
 import { MARKETING_METRICS, REVIEW_LINK_PATHS, SOCIAL_CALLBACK_PATH, adAppsFromEnv, receiveMetaLead, createMarketing, liveSocial, socialAppsFromEnv, socialAvailabilityFromEnv } from '@mados/marketing';
@@ -1577,6 +1577,20 @@ export async function compose(config: Config, options: ComposeOptions = {}): Pro
 
   const provider: OidcProvider = signIn?.keys ?? (config.zitadel ? zitadelKeys(config.zitadel.url) : { keys: () => () => Promise.reject(new Error('no sign-in service on this server')) });
   let sessionsFrom: { value: number | null; at: number } | null = null;
+  const frontDoor =
+    signIn?.mcp && config.mcpHost
+      ? mcpFrontDoor({
+          pool: migrator,
+          host: config.mcpHost,
+          appHost: config.appHosts[0]?.trim().toLowerCase() || null,
+          neutralDomain: config.neutralDomain,
+          mcp: signIn.mcp,
+          passThrough: signIn.passThrough,
+          sealKey: config.key('mcp-front-door'),
+          now,
+        })
+      : null;
+  const viaFrontDoor = new WeakSet<Request>();
   const authenticate = createAuthenticate({
     now,
     pool: app,
@@ -1589,6 +1603,7 @@ export async function compose(config: Config, options: ComposeOptions = {}): Pro
     provider,
     trust,
     ...(handed.grants ? { grants: handed.grants } : {}),
+    ...(frontDoor ? { front: { via: (request: Request) => viaFrontDoor.has(request), find: (token: string) => frontDoor.find(token) } } : {}),
     ...(handed.credentials ? { credentials: handed.credentials } : {}),
     scoped: { find: (query) => firstOf(handed.scoped.map((lookup) => () => lookup.find(query))) },
     members: memberships.memberSubjects,
@@ -1601,8 +1616,28 @@ export async function compose(config: Config, options: ComposeOptions = {}): Pro
   const hostOf = (request: Request): string => requestOrigin(request, trust)?.host ?? new URL(request.url).host;
   const viaApi = (request: Request) => requestHost.run(hostOf(request), async () => api.fetch(request));
   const recipient = recipientLinks([...emailRecipientLinks(viaApi), ...(unsubscribe === null ? [] : [reportRecipientLink(unsubscribe)])]);
+  const answerFrontDoor = async (door: NonNullable<typeof frontDoor>, request: Request): Promise<Response> => {
+    const url = new URL(request.url);
+    if (!door.isMcp(url.pathname)) return door.fetch(request, requestOrigin(request, trust)?.clientAddress ?? null);
+    const signInAgain = () =>
+      Response.json({ error: { code: 'unauthenticated', message: 'Sign in again.' } }, { status: 401, headers: { 'WWW-Authenticate': door.challenge(url), 'cache-control': 'no-store' } });
+    const presented = /^Bearer\s+(\S+)\s*$/i.exec(request.headers.get('authorization') ?? '')?.[1];
+    const binding = presented === undefined ? null : await door.find(presented);
+    if (binding === null) return signInAgain();
+    const inward = new URL(url);
+    inward.hostname = binding.host;
+    inward.port = '';
+    inward.pathname = '/mcp';
+    const body = request.method === 'GET' || request.method === 'HEAD' ? undefined : await request.arrayBuffer();
+    const forwarded = new Request(inward, { method: request.method, headers: request.headers, ...(body === undefined ? {} : { body }) });
+    carryPeer(request, forwarded);
+    viaFrontDoor.add(forwarded);
+    const answered = await requestHost.run(binding.host, async () => api.fetch(forwarded));
+    return answered.status === 401 ? signInAgain() : answered;
+  };
   const answer = (request: Request): Promise<Response> => {
     const host = hostOf(request);
+    if (frontDoor !== null && host === frontDoor.host) return answerFrontDoor(frontDoor, request);
     if (scriptFrames.matches(host)) return scriptFrames.fetch(request);
     if (recipient.matches(request)) return requestHost.run(host, () => recipient.fetch(request));
     if (slackHandshakeOf && request.method === 'POST' && new URL(request.url).pathname === SLACK_EVENTS_PATH) {

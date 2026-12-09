@@ -62,7 +62,7 @@ export function redirectMatches(registered: readonly string[], given: string): b
   });
 }
 
-const plainName = (value: unknown): string | null => {
+export const plainName = (value: unknown): string | null => {
   if (typeof value !== 'string') return null;
   // eslint-disable-next-line no-control-regex -- control characters are exactly what is taken out
   const name = value.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 100);
@@ -75,7 +75,7 @@ function signsInPublic(doc: Record<string, unknown>): boolean {
   return method === undefined || method === 'none' || (Array.isArray(methods) && methods.includes('none'));
 }
 
-const redirectsOf = (value: unknown): string[] | null => {
+export const redirectsOf = (value: unknown): string[] | null => {
   if (!Array.isArray(value) || value.length === 0 || value.length > 10) return null;
   const uris = value.filter((v): v is string => typeof v === 'string');
   return uris.length === value.length && uris.every(redirectAllowed) ? [...new Set(uris)] : null;
@@ -105,13 +105,15 @@ export interface McpClients {
   ours(clientId: string): boolean;
   forSignIn(host: string, clientId: string, mayAdd: () => boolean): Promise<McpClient | McpRefusal>;
   standsIn(clientId: string): Promise<boolean>;
-  began(signIn: { id: string; host: string; clientId: string; redirectUri: string; authRequest: string | null }): Promise<void>;
+  began(signIn: { id: string; host: string; clientId: string; redirectUri: string; authRequest: string | null; state?: string | null }): Promise<void>;
   landed(id: string, host: string, code: string): Promise<void>;
   redeem(value: { host: string; clientId: string; redirectUri: string; code: string }): Promise<boolean>;
   kept(host: string, clientId: string): Promise<McpClient | null>;
   byService(serviceClientId: string): Promise<McpClient | null>;
   service(client: McpClient): Promise<string>;
   register(host: string, metadata: unknown): Promise<{ status: number; body: Record<string, unknown> }>;
+  describe(clientId: string): Promise<{ name: string; redirectUris: string[] } | McpRefusal>;
+  standIn(host: string, frontClientId: string, name: string, redirectUri: string): Promise<McpClient | null>;
   seal(value: { signIn: string; host: string; clientId: string; redirectUri: string; state: string | null }): string;
   open(sealed: string, host: string): { signIn: string; clientId: string; redirectUri: string; state: string | null } | null;
 }
@@ -209,9 +211,34 @@ export function mcpClients(options: { pool: Pool; instances: Pick<Instances, 'mc
       return (rowCount ?? 0) > 0;
     },
 
-    async began({ id, host, clientId, redirectUri, authRequest }) {
+    async began({ id, host, clientId, redirectUri, authRequest, state }) {
       await pool.query("DELETE FROM identity.mcp_sign_ins WHERE host = $1 AND created_at < now() - interval '1 hour'", [host]);
-      await pool.query('INSERT INTO identity.mcp_sign_ins (id, host, client_id, redirect_uri, auth_request) VALUES ($1, $2, $3, $4, $5)', [id, host, clientId, redirectUri, authRequest]);
+      await pool.query('INSERT INTO identity.mcp_sign_ins (id, host, client_id, redirect_uri, auth_request, client_state) VALUES ($1, $2, $3, $4, $5, $6)', [
+        id,
+        host,
+        clientId,
+        redirectUri,
+        authRequest,
+        state ?? null,
+      ]);
+    },
+
+    async describe(clientId) {
+      const address = metadataAddress(clientId);
+      if (address === null) return refusal('invalid_client', 'the client is not registered here; register it again');
+      return readDocument(address);
+    },
+
+    async standIn(host, frontClientId, name, redirectUri) {
+      const accountId = await accountOf(host);
+      if (accountId === null) return null;
+      await pool.query(
+        `INSERT INTO identity.mcp_clients (account_id, host, client_id, name, redirect_uris, registered, front_client_id) VALUES ($1, $2, $3, $4, $5, true, $6)
+         ON CONFLICT (account_id, host, front_client_id) WHERE front_client_id IS NOT NULL DO UPDATE SET name = EXCLUDED.name, redirect_uris = EXCLUDED.redirect_uris`,
+        [accountId, host, `${REGISTERED_PREFIX}${randomBytes(24).toString('base64url')}`, name, [redirectUri], frontClientId],
+      );
+      const { rows } = await pool.query<Row>(`${select} WHERE account_id = $1 AND host = $2 AND front_client_id = $3`, [accountId, host, frontClientId]);
+      return rows[0] ? clientOf(rows[0]) : null;
     },
 
     async landed(id, host, code) {

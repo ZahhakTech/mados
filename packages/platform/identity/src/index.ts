@@ -4,6 +4,7 @@
 
 export {
   CREDENTIAL_PREFIXES,
+  FRONT_ACCESS_PREFIX,
   PORTAL_VISITOR_KINDS,
   SCOPED_PREFIX,
   SUB_ACCOUNT_HEADER,
@@ -12,6 +13,7 @@ export {
   type Credential,
   type CredentialEnded,
   type CredentialLookup,
+  type FrontTokens,
   type Grant,
   type GrantLookup,
   type MemberLookup,
@@ -52,6 +54,7 @@ export {
   MCP_PATHS,
   SIGN_IN_PATHS,
   mcpServerMetadata,
+  mcpFrontDoor,
   ZitadelError,
   instanceHost,
   refreshChains,
@@ -60,7 +63,9 @@ export {
   zitadelSignIn,
   type AppAudit,
   type AppClientSecrets,
+  type FrontBinding,
   type HostClients,
+  type McpFrontDoor,
   type OutsideRead,
   type RefreshChain,
   type RefreshChains,
